@@ -1,0 +1,253 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<!-- Goal Setup Notification -->
+{% if show_goal_notification %}
+<div id="goal-notification" class="bg-gradient-to-r from-orange-500 to-red-600 border border-orange-400 rounded-lg p-4 mb-6 relative">
+    <button onclick="closeNotification()" class="absolute top-2 right-2 text-white hover:text-gray-200 transition-colors">
+        <span class="material-symbols-outlined text-sm">close</span>
+    </button>
+    <div class="flex items-center gap-4">
+        <div class="bg-white/20 p-3 rounded-full">
+            <span class="material-symbols-outlined text-2xl text-white">trending_up</span>
+        </div>
+        <div class="flex-1">
+            <h3 class="text-lg font-semibold text-white mb-1">Complete Your Goals!</h3>
+            <p class="text-orange-100 text-sm mb-3">You have incomplete learning goals. Keep pushing forward to achieve them!</p>
+            <div class="flex gap-2">
+                <a href="{% url 'goals' %}" class="bg-white text-orange-600 px-4 py-2 rounded-lg text-sm font-medium hover:bg-orange-50 transition-colors flex items-center gap-1">
+                    <span class="material-symbols-outlined text-sm">flag</span>
+                    <span>View Goals</span>
+                </a>
+                <a href="{% url 'create_goal' %}" class="bg-white/20 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-white/30 transition-colors flex items-center gap-1">
+                    <span class="material-symbols-outlined text-sm">add</span>
+                    <span>Add Goal</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+    {% if profile.can_access_ml or profile.can_access_development or profile.can_access_leetcode or profile.can_access_cse_fundamentals %}
+    <!-- Learning Streak Card -->
+    <div class="bg-white dark:bg-[#121829] p-4 sm:p-6 rounded-lg shadow-sm">
+        <h2 class="text-base sm:text-lg font-semibold text-gray-900 dark:text-white mb-3 sm:mb-4">Learning Streak</h2>
+        <div class="flex items-center justify-center gap-3 sm:gap-6 text-center">
+            <span class="material-symbols-outlined text-4xl sm:text-6xl text-orange-500" style="font-variation-settings: 'FILL' 1, 'opsz' 48;">local_fire_department</span>
+            <div>
+                <p class="text-3xl sm:text-5xl font-bold text-gray-900 dark:text-white">{{ profile.learning_streak }}</p>
+                <p class="text-sm sm:text-base text-gray-500 dark:text-gray-400">days</p>
+            </div>
+        </div>
+        <p class="text-center text-xs sm:text-sm text-gray-500 dark:text-gray-400 mt-3 sm:mt-4">Keep the flame alive!</p>
+    </div>
+    {% else %}
+    <!-- No Track Access Card -->
+    <div class="bg-white dark:bg-[#121829] p-4 sm:p-6 rounded-lg shadow-sm col-span-1 sm:col-span-2 lg:col-span-4">
+        <div class="text-center py-8">
+            <div class="bg-gray-100 dark:bg-gray-800 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
+                <span class="material-symbols-outlined text-3xl text-gray-400">block</span>
+            </div>
+            <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-2">No Track Access</h2>
+            <p class="text-gray-500 dark:text-gray-400">You don't have access to any learning tracks. Please contact admin for permissions.</p>
+        </div>
+    </div>
+    {% endif %}
+    {% if profile.can_access_ml %}
+    <!-- Machine Learning Card -->
+    <div class="bg-white dark:bg-[#121829] p-4 sm:p-6 rounded-lg shadow-sm">
+        <h2 class="text-base sm:text-lg font-semibold text-gray-900 dark:text-white mb-3 sm:mb-4">Machine Learning</h2>
+        <div class="space-y-3 sm:space-y-4 pt-4 sm:pt-8">
+            <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2 sm:h-2.5">
+                <div class="bg-primary h-2 sm:h-2.5 rounded-full" style="width: {% if total_ml_topics %}{% widthratio completed_ml_topics total_ml_topics 100 %}{% else %}0{% endif %}%"></div>
+            </div>
+            <div class="flex justify-between text-xs sm:text-sm text-gray-500 dark:text-gray-400">
+                <span>Progress</span>
+                <span>{{ completed_ml_topics }} / {{ total_ml_topics }} Topics</span>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    
+    {% if profile.can_access_development %}
+    <!-- Development Card -->
+    <div class="bg-white dark:bg-[#121829] p-4 sm:p-6 rounded-lg shadow-sm">
+        <h2 class="text-base sm:text-lg font-semibold text-gray-900 dark:text-white mb-3 sm:mb-4">Development</h2>
+        <div class="space-y-3 sm:space-y-4 pt-4 sm:pt-8">
+            <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2 sm:h-2.5">
+                <div class="bg-blue-500 h-2 sm:h-2.5 rounded-full" style="width: {% if total_dev_topics %}{% widthratio completed_dev_topics total_dev_topics 100 %}{% else %}0{% endif %}%"></div>
+            </div>
+            <div class="flex justify-between text-xs sm:text-sm text-gray-500 dark:text-gray-400">
+                <span>Progress</span>
+                <span>{{ completed_dev_topics }} / {{ total_dev_topics }} Topics</span>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    
+    {% if profile.can_access_leetcode %}
+    <!-- LeetCode Card -->
+    <div class="bg-white dark:bg-[#121829] p-4 sm:p-6 rounded-lg shadow-sm">
+        <h2 class="text-base sm:text-lg font-semibold text-gray-900 dark:text-white mb-3 sm:mb-4">LeetCode</h2>
+        <div class="flex items-center justify-center h-full pb-2 sm:pb-4">
+            <div class="text-center">
+                <p class="text-3xl sm:text-4xl font-bold text-primary">{{ total_leetcode }}</p>
+                <p class="text-sm sm:text-base text-gray-500 dark:text-gray-400">Problems Solved</p>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    
+
+</div>
+
+<!-- Active Goals Section -->
+{% if active_goals %}
+<div class="bg-white dark:bg-[#121829] p-6 rounded-lg shadow-sm mt-6">
+    <div class="flex justify-between items-center mb-4">
+        <h2 class="text-xl font-semibold text-gray-900 dark:text-white">Active Goals</h2>
+        <a href="{% url 'goals' %}" class="text-blue-400 hover:text-blue-300 text-sm font-medium">View All</a>
+    </div>
+    <div class="space-y-4">
+        {% for goal in active_goals %}
+        <div class="border border-gray-200 dark:border-gray-700 rounded-lg p-4">
+            <div class="flex justify-between items-start mb-2">
+                <h3 class="font-medium text-gray-900 dark:text-white">{{ goal.title }}</h3>
+                <span class="text-xs text-gray-500 dark:text-gray-400">{{ goal.deadline }}</span>
+            </div>
+            <div class="flex justify-between items-center mb-2">
+                <span class="text-sm text-gray-600 dark:text-gray-400">{{ goal.get_category_display }} • {{ goal.get_goal_type_display }}</span>
+                <span class="text-sm font-medium text-gray-900 dark:text-white">{{ goal.current_count }}/{{ goal.target_count }}</span>
+            </div>
+            <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                <div class="bg-gradient-to-r from-blue-500 to-indigo-500 h-2 rounded-full" style="width: {{ goal.progress_percentage }}%"></div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<!-- Activity Heatmap Card -->
+<div class="bg-white dark:bg-[#121829] p-4 sm:p-6 lg:p-8 rounded-lg shadow-sm mt-6">
+        <h2 class="text-base sm:text-lg lg:text-xl font-semibold text-gray-900 dark:text-white mb-3 sm:mb-4 lg:mb-6">Activity Heatmap</h2>
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-3 sm:mb-4 gap-2 sm:gap-0">
+            <div class="text-xs sm:text-sm text-gray-500 dark:text-gray-400">
+                <span id="activity-count">{{ total_activities }}</span> activities in the last year
+            </div>
+            <div class="flex items-center gap-1 sm:gap-2 text-xs text-gray-500 dark:text-gray-400">
+                <span class="hidden sm:inline">Less</span>
+                <div class="flex gap-1">
+                    <div class="w-2 h-2 sm:w-3 sm:h-3 rounded-sm bg-gray-200 dark:bg-gray-700"></div>
+                    <div class="w-2 h-2 sm:w-3 sm:h-3 rounded-sm bg-green-900 dark:bg-green-200"></div>
+                    <div class="w-2 h-2 sm:w-3 sm:h-3 rounded-sm bg-green-700 dark:bg-green-400"></div>
+                    <div class="w-2 h-2 sm:w-3 sm:h-3 rounded-sm bg-green-600 dark:bg-green-500"></div>
+                    <div class="w-2 h-2 sm:w-3 sm:h-3 rounded-sm bg-green-400 dark:bg-green-700"></div>
+                    <div class="w-2 h-2 sm:w-3 sm:h-3 rounded-sm bg-green-200 dark:bg-green-900"></div>
+                </div>
+                <span class="hidden sm:inline">More</span>
+            </div>
+        </div>
+        
+        <!-- Heatmap Container - Scrollable with better visibility -->
+        <div class="relative">
+            <div class="overflow-x-auto overflow-y-hidden lg:overflow-visible -mx-4 sm:mx-0 lg:mx-0 px-4 sm:px-0 lg:px-0 pb-2">
+                <div class="inline-block min-w-full">
+                    <div class="grid grid-cols-12 gap-1.5 sm:gap-2 lg:gap-2.5 min-w-[750px] sm:min-w-[900px] lg:min-w-0">
+                        {% for month_data in monthly_heatmap %}
+                        <div class="text-center">
+                            <!-- Month Label -->
+                            <div class="text-xs sm:text-sm text-gray-400 dark:text-gray-400 mb-1.5 sm:mb-2 font-semibold">{{ month_data.month_name }}</div>
+                            
+                            <!-- Month Grid (7 columns for week view) -->
+                            <div class="grid grid-cols-7 gap-0.5 sm:gap-1 lg:gap-1 auto-rows-fr">
+                                {% for day in month_data.days %}
+                                {% if day.count == 0 %}
+                                    <div class="aspect-square w-full rounded-sm bg-gray-200 dark:bg-gray-700 cursor-pointer" title="{% if day.date %}No activities on {{ day.date|date:'M d, Y' }}{% else %}No data{% endif %}"></div>
+                                {% elif day.count == 1 %}
+                                    <div class="aspect-square w-full rounded-sm bg-green-200 dark:bg-green-900 cursor-pointer" title="{{ day.count }} activity on {{ day.date|date:'M d, Y' }}"></div>
+                                {% elif day.count <= 3 %}
+                                    <div class="aspect-square w-full rounded-sm bg-green-300 dark:bg-green-800 cursor-pointer" title="{{ day.count }} activities on {{ day.date|date:'M d, Y' }}"></div>
+                                {% elif day.count <= 6 %}
+                                    <div class="aspect-square w-full rounded-sm bg-green-400 dark:bg-green-700 cursor-pointer" title="{{ day.count }} activities on {{ day.date|date:'M d, Y' }}"></div>
+                                {% elif day.count <= 10 %}
+                                    <div class="aspect-square w-full rounded-sm bg-green-500 dark:bg-green-600 cursor-pointer" title="{{ day.count }} activities on {{ day.date|date:'M d, Y' }}"></div>
+                                {% else %}
+                                    <div class="aspect-square w-full rounded-sm bg-green-600 dark:bg-green-500 cursor-pointer" title="{{ day.count }}+ activities on {{ day.date|date:'M d, Y' }}"></div>
+                                {% endif %}
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Scroll hint for mobile/tablet only -->
+        <div class="lg:hidden text-center mt-4 text-xs text-gray-400 flex items-center justify-center gap-2 animate-pulse">
+            <span class="material-symbols-outlined text-base">swipe_left</span>
+            <span>Scroll horizontally to view all months</span>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function closeNotification() {
+    const notification = document.getElementById('goal-notification');
+    if (notification) {
+        notification.style.transition = 'opacity 0.3s ease-out, transform 0.3s ease-out';
+        notification.style.opacity = '0';
+        notification.style.transform = 'translateY(-10px)';
+        setTimeout(() => {
+            notification.remove();
+        }, 300);
+    }
+}
+
+// Auto-show notification with animation
+document.addEventListener('DOMContentLoaded', function() {
+    const notification = document.getElementById('goal-notification');
+    if (notification) {
+        // Start hidden
+        notification.style.opacity = '0';
+        notification.style.transform = 'translateY(-20px)';
+        
+        // Animate in after a short delay
+        setTimeout(() => {
+            notification.style.transition = 'opacity 0.5s ease-out, transform 0.5s ease-out';
+            notification.style.opacity = '1';
+            notification.style.transform = 'translateY(0)';
+        }, 500);
+        
+        // Show goal reminder popup
+        setTimeout(() => {
+            if (typeof Swal !== 'undefined') {
+                Swal.fire({
+                    title: 'Keep Going! 🔥',
+                    text: 'You have incomplete goals waiting for you. Stay consistent!',
+                    icon: 'warning',
+                    background: '#121829',
+                    color: '#fff',
+                    confirmButtonColor: '#f97316',
+                    confirmButtonText: 'View Goals',
+                    showCancelButton: true,
+                    cancelButtonText: 'Later'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        window.location.href = '{% url "goals" %}';
+                    }
+                });
+            }
+        }, 1000);
+    }
+});
+</script>
+{% endblock %}

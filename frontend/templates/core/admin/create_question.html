@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Add Question{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <div class="flex justify-between items-center">
+        <div>
+            <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Add Question</h1>
+            <p class="text-gray-600 dark:text-gray-400 mt-2">Add a new question to {{ quiz.title }}</p>
+        </div>
+        <a href="{% url 'admin_quiz_detail' track quiz.id %}" class="bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded-lg">
+            Back to Quiz
+        </a>
+    </div>
+</div>
+
+<div class="bg-white dark:bg-[#121829] rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-8">
+    <form method="post" class="space-y-6">
+        {% csrf_token %}
+        
+        <div>
+            <label for="question_text" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                Question Text
+            </label>
+            <textarea id="question_text" name="question_text" rows="3" required
+                      class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent dark:bg-gray-800 dark:text-white"></textarea>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+                <label for="option_a" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                    Option A
+                </label>
+                <input type="text" id="option_a" name="option_a" required
+                       class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent dark:bg-gray-800 dark:text-white">
+            </div>
+
+            <div>
+                <label for="option_b" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                    Option B
+                </label>
+                <input type="text" id="option_b" name="option_b" required
+                       class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent dark:bg-gray-800 dark:text-white">
+            </div>
+
+            <div>
+                <label for="option_c" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                    Option C
+                </label>
+                <input type="text" id="option_c" name="option_c" required
+                       class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent dark:bg-gray-800 dark:text-white">
+            </div>
+
+            <div>
+                <label for="option_d" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                    Option D
+                </label>
+                <input type="text" id="option_d" name="option_d" required
+                       class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent dark:bg-gray-800 dark:text-white">
+            </div>
+        </div>
+
+        <div>
+            <label for="correct_answer" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                Correct Answer
+            </label>
+            <select id="correct_answer" name="correct_answer" required
+                    class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent dark:bg-gray-800 dark:text-white">
+                <option value="">Select Correct Answer</option>
+                <option value="A">A</option>
+                <option value="B">B</option>
+                <option value="C">C</option>
+                <option value="D">D</option>
+            </select>
+        </div>
+
+        <div class="flex justify-end space-x-3">
+            <a href="{% url 'admin_quiz_detail' track quiz.id %}" 
+               class="px-6 py-2 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800">
+                Cancel
+            </a>
+            <button type="submit" 
+                    class="px-6 py-2 bg-primary hover:bg-primary/90 text-white rounded-lg">
+                Add Question
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

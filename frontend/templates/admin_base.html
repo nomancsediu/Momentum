@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Momentum Admin Panel{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#4361ee',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-[#0a0e1c] text-white">
+    <!-- Admin Sidebar -->
+    <div class="flex">
+        <div class="w-64 bg-[#121829] min-h-screen p-4 border-r border-gray-700">
+            <div class="mb-8">
+                <h1 class="text-2xl font-bold text-primary">Momentum Admin</h1>
+            </div>
+            
+            <nav class="space-y-2">
+                <a href="{% url 'admin_dashboard' %}" class="block p-3 rounded hover:bg-[#0a0e1c] transition-colors">
+                    📊 Dashboard
+                </a>
+                <a href="{% url 'admin_topics' %}" class="block p-3 rounded hover:bg-[#0a0e1c] transition-colors">
+                    📚 Topics
+                </a>
+                <a href="{% url 'admin_resources' %}" class="block p-3 rounded hover:bg-[#0a0e1c] transition-colors">
+                    📖 Resources
+                </a>
+                <a href="{% url 'admin_problems' %}" class="block p-3 rounded hover:bg-[#0a0e1c] transition-colors">
+                    💻 Problems
+                </a>
+                <a href="{% url 'dashboard' %}" class="block p-3 rounded hover:bg-[#0a0e1c] transition-colors text-gray-400">
+                    ← Back to Site
+                </a>
+            </nav>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="flex-1">
+            {% block content %}{% endblock %}
+        </div>
+    </div>
+</body>
+</html>

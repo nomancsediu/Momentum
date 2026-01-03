@@ -1,0 +1,183 @@
+{% extends 'admin_base.html' %}
+
+{% block content %}
+<div class="p-8">
+    <h1 class="text-3xl font-bold mb-8">Admin Dashboard</h1>
+    
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+        <div class="bg-[#121829] p-6 rounded-lg border border-gray-700">
+            <h3 class="text-lg font-semibold mb-2">ML Topics</h3>
+            <p class="text-3xl font-bold text-primary">{{ ml_topics }}</p>
+        </div>
+        <div class="bg-[#121829] p-6 rounded-lg border border-gray-700">
+            <h3 class="text-lg font-semibold mb-2">Dev Topics</h3>
+            <p class="text-3xl font-bold text-green-500">{{ dev_topics }}</p>
+        </div>
+        <div class="bg-[#121829] p-6 rounded-lg border border-gray-700">
+            <h3 class="text-lg font-semibold mb-2">LeetCode Topics</h3>
+            <p class="text-3xl font-bold text-yellow-500">{{ leetcode_topics }}</p>
+        </div>
+        <div class="bg-[#121829] p-6 rounded-lg border border-gray-700">
+            <h3 class="text-lg font-semibold mb-2">Total Users</h3>
+            <p class="text-3xl font-bold text-red-500">{{ total_users }}</p>
+        </div>
+    </div>
+    
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="bg-[#121829] p-6 rounded-lg border border-gray-700">
+            <h3 class="text-xl font-semibold mb-4">Quick Actions</h3>
+            <div class="space-y-3">
+                <button onclick="openModal('topicModal')" class="w-full bg-primary hover:bg-blue-600 text-white py-2 px-4 rounded">
+                    + Add Topic
+                </button>
+                <button onclick="openModal('resourceModal')" class="w-full bg-green-600 hover:bg-green-700 text-white py-2 px-4 rounded">
+                    + Add Resource
+                </button>
+                <button onclick="openModal('problemModal')" class="w-full bg-yellow-600 hover:bg-yellow-700 text-white py-2 px-4 rounded">
+                    + Add Problem
+                </button>
+            </div>
+        </div>
+        
+        <div class="bg-[#121829] p-6 rounded-lg border border-gray-700">
+            <h3 class="text-xl font-semibold mb-4">Recent Activity</h3>
+            <p class="text-gray-400">No recent activity</p>
+        </div>
+        
+        <div class="bg-[#121829] p-6 rounded-lg border border-gray-700">
+            <h3 class="text-xl font-semibold mb-4">System Status</h3>
+            <div class="space-y-2">
+                <div class="flex justify-between">
+                    <span>Database</span>
+                    <span class="text-green-500">✓ Online</span>
+                </div>
+                <div class="flex justify-between">
+                    <span>API</span>
+                    <span class="text-green-500">✓ Active</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Topic Modal -->
+<div id="topicModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+    <div class="bg-[#121829] p-6 rounded-lg border border-gray-700 w-full max-w-md mx-4">
+        <h2 class="text-xl font-semibold mb-4">Add New Topic</h2>
+        <form method="post" action="{% url 'admin_add_topic' %}">
+            {% csrf_token %}
+            <div class="mb-4">
+                <label class="block text-gray-300 mb-2">Domain</label>
+                <select name="domain" required class="w-full p-3 bg-[#0a0e1c] border border-gray-600 rounded text-white">
+                    <option value="ml">Machine Learning</option>
+                    <option value="dev">Development</option>
+                    <option value="leetcode">LeetCode</option>
+                </select>
+            </div>
+            <div class="mb-4">
+                <label class="block text-gray-300 mb-2">Name</label>
+                <input type="text" name="name" required class="w-full p-3 bg-[#0a0e1c] border border-gray-600 rounded text-white">
+            </div>
+            <div class="mb-6">
+                <label class="block text-gray-300 mb-2">Description</label>
+                <textarea name="description" rows="3" class="w-full p-3 bg-[#0a0e1c] border border-gray-600 rounded text-white"></textarea>
+            </div>
+            <div class="flex gap-3">
+                <button type="submit" class="flex-1 bg-primary hover:bg-blue-600 text-white py-2 rounded">
+                    Add Topic
+                </button>
+                <button type="button" onclick="closeModal('topicModal')" class="flex-1 bg-gray-600 hover:bg-gray-700 text-white py-2 rounded">
+                    Cancel
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Add Resource Modal -->
+<div id="resourceModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+    <div class="bg-[#121829] p-6 rounded-lg border border-gray-700 w-full max-w-md mx-4">
+        <h2 class="text-xl font-semibold mb-4">Add New Resource</h2>
+        <form method="post" action="{% url 'admin_add_resource' %}">
+            {% csrf_token %}
+            <div class="mb-4">
+                <label class="block text-gray-300 mb-2">Domain</label>
+                <select name="domain" required class="w-full p-3 bg-[#0a0e1c] border border-gray-600 rounded text-white">
+                    <option value="ml">Machine Learning</option>
+                    <option value="dev">Development</option>
+                </select>
+            </div>
+            <div class="mb-4">
+                <label class="block text-gray-300 mb-2">Topic ID</label>
+                <input type="number" name="topic_id" required class="w-full p-3 bg-[#0a0e1c] border border-gray-600 rounded text-white" placeholder="Enter topic ID">
+            </div>
+            <div class="mb-4">
+                <label class="block text-gray-300 mb-2">Name</label>
+                <input type="text" name="name" required class="w-full p-3 bg-[#0a0e1c] border border-gray-600 rounded text-white">
+            </div>
+            <div class="mb-6">
+                <label class="block text-gray-300 mb-2">URL</label>
+                <input type="url" name="url" class="w-full p-3 bg-[#0a0e1c] border border-gray-600 rounded text-white">
+            </div>
+            <div class="flex gap-3">
+                <button type="submit" class="flex-1 bg-green-600 hover:bg-green-700 text-white py-2 rounded">
+                    Add Resource
+                </button>
+                <button type="button" onclick="closeModal('resourceModal')" class="flex-1 bg-gray-600 hover:bg-gray-700 text-white py-2 rounded">
+                    Cancel
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Add Problem Modal -->
+<div id="problemModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+    <div class="bg-[#121829] p-6 rounded-lg border border-gray-700 w-full max-w-md mx-4">
+        <h2 class="text-xl font-semibold mb-4">Add New Problem</h2>
+        <form method="post" action="{% url 'admin_add_problem' %}">
+            {% csrf_token %}
+            <div class="mb-4">
+                <label class="block text-gray-300 mb-2">Topic ID (Optional)</label>
+                <input type="number" name="topic_id" class="w-full p-3 bg-[#0a0e1c] border border-gray-600 rounded text-white" placeholder="Leave empty for no topic">
+            </div>
+            <div class="mb-4">
+                <label class="block text-gray-300 mb-2">Title</label>
+                <input type="text" name="title" required class="w-full p-3 bg-[#0a0e1c] border border-gray-600 rounded text-white">
+            </div>
+            <div class="mb-4">
+                <label class="block text-gray-300 mb-2">Difficulty</label>
+                <select name="difficulty" required class="w-full p-3 bg-[#0a0e1c] border border-gray-600 rounded text-white">
+                    <option value="Easy">Easy</option>
+                    <option value="Medium">Medium</option>
+                    <option value="Hard">Hard</option>
+                </select>
+            </div>
+            <div class="mb-6">
+                <label class="block text-gray-300 mb-2">LeetCode URL</label>
+                <input type="url" name="leetcode_url" class="w-full p-3 bg-[#0a0e1c] border border-gray-600 rounded text-white">
+            </div>
+            <div class="flex gap-3">
+                <button type="submit" class="flex-1 bg-yellow-600 hover:bg-yellow-700 text-white py-2 rounded">
+                    Add Problem
+                </button>
+                <button type="button" onclick="closeModal('problemModal')" class="flex-1 bg-gray-600 hover:bg-gray-700 text-white py-2 rounded">
+                    Cancel
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function openModal(modalId) {
+    document.getElementById(modalId).classList.remove('hidden');
+    document.getElementById(modalId).classList.add('flex');
+}
+
+function closeModal(modalId) {
+    document.getElementById(modalId).classList.add('hidden');
+    document.getElementById(modalId).classList.remove('flex');
+}
+</script>
+{% endblock %}

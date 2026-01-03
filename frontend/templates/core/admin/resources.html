@@ -1,0 +1,180 @@
+{% extends 'admin_base.html' %}
+
+{% block content %}
+<div class="p-8">
+    <div class="flex justify-between items-center mb-8">
+        <h1 class="text-3xl font-bold">Manage Resources</h1>
+        <button onclick="openModal('addModal')" class="bg-primary hover:bg-blue-600 text-white px-6 py-2 rounded-lg">
+            + Add Resource
+        </button>
+    </div>
+    
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <!-- ML Resources -->
+        <div class="bg-[#121829] p-6 rounded-lg border border-gray-700">
+            <h2 class="text-xl font-semibold mb-4">ML Resources ({{ ml_resources.count }})</h2>
+            <div class="space-y-3 max-h-96 overflow-y-auto">
+                {% for resource in ml_resources %}
+                <div class="bg-[#0a0e1c] p-3 rounded border border-gray-600">
+                    <div class="flex justify-between items-start mb-2">
+                        <h3 class="text-white font-medium">{{ resource.name }}</h3>
+                        <div class="flex gap-1">
+                            <button onclick="editResource({{ resource.id }}, 'ml', '{{ resource.name }}', '{{ resource.url }}', {{ resource.topic.id }})"
+                                    class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded text-xs font-medium transition-colors">
+                                Edit
+                            </button>
+                            <button onclick="deleteResource({{ resource.id }}, 'ml')"
+                                    class="bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded text-xs font-medium transition-colors">
+                                Delete
+                            </button>
+                        </div>
+                    </div>
+                    <p class="text-gray-400 text-sm">ID: {{ resource.id }} | Topic: {{ resource.topic.name }}</p>
+                    {% if resource.url %}
+                    <a href="{{ resource.url }}" target="_blank" class="text-primary text-sm hover:underline">View Resource</a>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        
+        <!-- Dev Resources -->
+        <div class="bg-[#121829] p-6 rounded-lg border border-gray-700">
+            <h2 class="text-xl font-semibold mb-4">Dev Resources ({{ dev_resources.count }})</h2>
+            <div class="space-y-3 max-h-96 overflow-y-auto">
+                {% for resource in dev_resources %}
+                <div class="bg-[#0a0e1c] p-3 rounded border border-gray-600">
+                    <div class="flex justify-between items-start mb-2">
+                        <h3 class="text-white font-medium">{{ resource.name }}</h3>
+                        <div class="flex gap-1">
+                            <button onclick="editResource({{ resource.id }}, 'dev', '{{ resource.name }}', '{{ resource.url }}', {{ resource.topic.id }})"
+                                    class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded text-xs font-medium transition-colors">
+                                Edit
+                            </button>
+                            <button onclick="deleteResource({{ resource.id }}, 'dev')"
+                                    class="bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded text-xs font-medium transition-colors">
+                                Delete
+                            </button>
+                        </div>
+                    </div>
+                    <p class="text-gray-400 text-sm">ID: {{ resource.id }} | Topic: {{ resource.topic.name }}</p>
+                    {% if resource.url %}
+                    <a href="{{ resource.url }}" target="_blank" class="text-green-500 text-sm hover:underline">View Resource</a>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Modal -->
+<div id="addModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+    <div class="bg-[#121829] p-6 rounded-lg border border-gray-700 w-full max-w-md mx-4">
+        <h2 class="text-xl font-semibold mb-4">Add New Resource</h2>
+        <form method="post" action="{% url 'admin_add_resource' %}">
+            {% csrf_token %}
+            <div class="mb-4">
+                <label class="block text-gray-300 mb-2">Domain</label>
+                <select name="domain" required class="w-full p-3 bg-[#0a0e1c] border border-gray-600 rounded text-white">
+                    <option value="ml">Machine Learning</option>
+                    <option value="dev">Development</option>
+                </select>
+            </div>
+            <div class="mb-4">
+                <label class="block text-gray-300 mb-2">Topic ID</label>
+                <input type="number" name="topic_id" required class="w-full p-3 bg-[#0a0e1c] border border-gray-600 rounded text-white" placeholder="Enter topic ID">
+            </div>
+            <div class="mb-4">
+                <label class="block text-gray-300 mb-2">Name</label>
+                <input type="text" name="name" required class="w-full p-3 bg-[#0a0e1c] border border-gray-600 rounded text-white">
+            </div>
+            <div class="mb-6">
+                <label class="block text-gray-300 mb-2">URL</label>
+                <input type="url" name="url" class="w-full p-3 bg-[#0a0e1c] border border-gray-600 rounded text-white">
+            </div>
+            <div class="flex gap-3">
+                <button type="submit" class="flex-1 bg-primary hover:bg-blue-600 text-white py-2 rounded">
+                    Add Resource
+                </button>
+                <button type="button" onclick="closeModal('addModal')" class="flex-1 bg-gray-600 hover:bg-gray-700 text-white py-2 rounded">
+                    Cancel
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Edit Modal -->
+<div id="editModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+    <div class="bg-[#121829] p-6 rounded-lg border border-gray-700 w-full max-w-md mx-4">
+        <h2 class="text-xl font-semibold mb-4">Edit Resource</h2>
+        <form id="editForm" method="post">
+            {% csrf_token %}
+            <input type="hidden" name="domain" id="editDomain">
+            <div class="mb-4">
+                <label class="block text-gray-300 mb-2">Name</label>
+                <input type="text" name="name" id="editName" required class="w-full p-3 bg-[#0a0e1c] border border-gray-600 rounded text-white">
+            </div>
+            <div class="mb-6">
+                <label class="block text-gray-300 mb-2">URL</label>
+                <input type="url" name="url" id="editUrl" class="w-full p-3 bg-[#0a0e1c] border border-gray-600 rounded text-white">
+            </div>
+            <div class="flex gap-3">
+                <button type="submit" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white py-2 rounded">
+                    Update Resource
+                </button>
+                <button type="button" onclick="closeModal('editModal')" class="flex-1 bg-gray-600 hover:bg-gray-700 text-white py-2 rounded">
+                    Cancel
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Delete Modal -->
+<div id="deleteModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+    <div class="bg-[#121829] p-6 rounded-lg border border-gray-700 w-full max-w-md mx-4">
+        <h2 class="text-xl font-semibold mb-4 text-red-400">Delete Resource</h2>
+        <p class="text-gray-300 mb-6">Are you sure you want to delete this resource? This action cannot be undone.</p>
+        <form id="deleteForm" method="post">
+            {% csrf_token %}
+            <input type="hidden" name="domain" id="deleteDomain">
+            <div class="flex gap-3">
+                <button type="submit" class="flex-1 bg-red-600 hover:bg-red-700 text-white py-2 rounded">
+                    Delete Resource
+                </button>
+                <button type="button" onclick="closeModal('deleteModal')" class="flex-1 bg-gray-600 hover:bg-gray-700 text-white py-2 rounded">
+                    Cancel
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function openModal(modalId) {
+    document.getElementById(modalId).classList.remove('hidden');
+    document.getElementById(modalId).classList.add('flex');
+}
+
+function closeModal(modalId) {
+    document.getElementById(modalId).classList.add('hidden');
+    document.getElementById(modalId).classList.remove('flex');
+}
+
+function editResource(id, domain, name, url, topicId) {
+    document.getElementById('editForm').action = `/admin-panel/resources/edit/${id}/`;
+    document.getElementById('editDomain').value = domain;
+    document.getElementById('editName').value = name;
+    document.getElementById('editUrl').value = url;
+    openModal('editModal');
+}
+
+function deleteResource(id, domain) {
+    document.getElementById('deleteForm').action = `/admin-panel/resources/delete/${id}/`;
+    document.getElementById('deleteDomain').value = domain;
+    openModal('deleteModal');
+}
+</script>
+{% endblock %}

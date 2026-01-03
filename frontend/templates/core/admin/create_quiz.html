@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Create Quiz{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <div class="flex justify-between items-center">
+        <div>
+            <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Create New Quiz</h1>
+            <p class="text-gray-600 dark:text-gray-400 mt-2">Add a new quiz to {{ track|title }}</p>
+        </div>
+        <a href="{% url 'admin_track_quizzes' track %}" class="bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded-lg">
+            Back
+        </a>
+    </div>
+</div>
+
+<div class="bg-white dark:bg-[#121829] rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-8">
+    <form method="post" class="space-y-6">
+        {% csrf_token %}
+        
+        <div>
+            <label for="title" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                Quiz Title
+            </label>
+            <input type="text" id="title" name="title" required
+                   class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent dark:bg-gray-800 dark:text-white">
+        </div>
+
+        <div>
+            <label for="quiz_type" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                Quiz Type
+            </label>
+            <select id="quiz_type" name="quiz_type" required onchange="toggleFields()"
+                    class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent dark:bg-gray-800 dark:text-white">
+                <option value="">Select Quiz Type</option>
+                <option value="resource">Resource Quiz</option>
+                <option value="topic">Topic Quiz</option>
+                <option value="final">Final Assessment</option>
+            </select>
+        </div>
+
+        <div id="topic_field" style="display: none;">
+            <label for="topic_id" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                Topic
+            </label>
+            <select id="topic_id" name="topic_id"
+                    class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent dark:bg-gray-800 dark:text-white">
+                <option value="">Select Topic</option>
+                {% for topic in topics %}
+                <option value="{{ topic.id }}">{{ topic.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        {% if resources %}
+        <div id="resource_field" style="display: none;">
+            <label for="resource_id" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                Resource
+            </label>
+            <select id="resource_id" name="resource_id"
+                    class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent dark:bg-gray-800 dark:text-white">
+                <option value="">Select Resource</option>
+                {% for resource in resources %}
+                <option value="{{ resource.id }}">{{ resource.title }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        {% endif %}
+
+        <div>
+            <label for="pass_percentage" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                Pass Percentage
+            </label>
+            <input type="number" id="pass_percentage" name="pass_percentage" value="70" min="1" max="100"
+                   class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent dark:bg-gray-800 dark:text-white">
+        </div>
+
+        <div class="flex justify-end space-x-3">
+            <a href="{% url 'admin_track_quizzes' track %}" 
+               class="px-6 py-2 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800">
+                Cancel
+            </a>
+            <button type="submit" 
+                    class="px-6 py-2 bg-primary hover:bg-primary/90 text-white rounded-lg">
+                Create Quiz
+            </button>
+        </div>
+    </form>
+</div>
+
+<script>
+function toggleFields() {
+    const quizType = document.getElementById('quiz_type').value;
+    const topicField = document.getElementById('topic_field');
+    const resourceField = document.getElementById('resource_field');
+    
+    if (quizType === 'resource') {
+        topicField.style.display = 'none';
+        if (resourceField) resourceField.style.display = 'block';
+    } else if (quizType === 'topic') {
+        topicField.style.display = 'block';
+        if (resourceField) resourceField.style.display = 'none';
+    } else {
+        topicField.style.display = 'none';
+        if (resourceField) resourceField.style.display = 'none';
+    }
+}
+</script>
+{% endblock %}

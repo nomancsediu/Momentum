@@ -1,0 +1,199 @@
+{% extends 'admin_base.html' %}
+
+{% block content %}
+<div class="p-8">
+    <div class="flex justify-between items-center mb-8">
+        <h1 class="text-3xl font-bold">Manage Topics</h1>
+        <button onclick="openModal('addModal')" class="bg-primary hover:bg-blue-600 text-white px-6 py-2 rounded-lg">
+            + Add Topic
+        </button>
+    </div>
+    
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- ML Topics -->
+        <div class="bg-[#121829] p-6 rounded-lg border border-gray-700">
+            <h2 class="text-xl font-semibold mb-4">ML Topics ({{ ml_topics.count }})</h2>
+            <div class="space-y-3 max-h-96 overflow-y-auto">
+                {% for topic in ml_topics %}
+                <div class="bg-[#0a0e1c] p-3 rounded border border-gray-600 flex justify-between items-start">
+                    <div class="flex-1">
+                        <h3 class="text-white font-medium">{{ topic.name }}</h3>
+                        <p class="text-gray-400 text-sm">ID: {{ topic.id }}</p>
+                        <p class="text-gray-400 text-sm">{{ topic.description|truncatewords:8 }}</p>
+                    </div>
+                    <div class="flex gap-1 ml-2">
+                        <button onclick="editTopic({{ topic.id }}, 'ml', '{{ topic.name }}', '{{ topic.description }}')"
+                                class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded text-xs font-medium transition-colors">
+                            Edit
+                        </button>
+                        <button onclick="deleteTopic({{ topic.id }}, 'ml')"
+                                class="bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded text-xs font-medium transition-colors">
+                            Delete
+                        </button>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        
+        <!-- Dev Topics -->
+        <div class="bg-[#121829] p-6 rounded-lg border border-gray-700">
+            <h2 class="text-xl font-semibold mb-4">Dev Topics ({{ dev_topics.count }})</h2>
+            <div class="space-y-3 max-h-96 overflow-y-auto">
+                {% for topic in dev_topics %}
+                <div class="bg-[#0a0e1c] p-3 rounded border border-gray-600 flex justify-between items-start">
+                    <div class="flex-1">
+                        <h3 class="text-white font-medium">{{ topic.name }}</h3>
+                        <p class="text-gray-400 text-sm">ID: {{ topic.id }}</p>
+                        <p class="text-gray-400 text-sm">{{ topic.description|truncatewords:8 }}</p>
+                    </div>
+                    <div class="flex gap-1 ml-2">
+                        <button onclick="editTopic({{ topic.id }}, 'dev', '{{ topic.name }}', '{{ topic.description }}')"
+                                class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded text-xs font-medium transition-colors">
+                            Edit
+                        </button>
+                        <button onclick="deleteTopic({{ topic.id }}, 'dev')"
+                                class="bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded text-xs font-medium transition-colors">
+                            Delete
+                        </button>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        
+        <!-- LeetCode Topics -->
+        <div class="bg-[#121829] p-6 rounded-lg border border-gray-700">
+            <h2 class="text-xl font-semibold mb-4">LeetCode Topics ({{ leetcode_topics.count }})</h2>
+            <div class="space-y-3 max-h-96 overflow-y-auto">
+                {% for topic in leetcode_topics %}
+                <div class="bg-[#0a0e1c] p-3 rounded border border-gray-600 flex justify-between items-start">
+                    <div class="flex-1">
+                        <h3 class="text-white font-medium">{{ topic.name }}</h3>
+                        <p class="text-gray-400 text-sm">ID: {{ topic.id }}</p>
+                        <p class="text-gray-400 text-sm">{{ topic.description|truncatewords:8 }}</p>
+                    </div>
+                    <div class="flex gap-1 ml-2">
+                        <button onclick="editTopic({{ topic.id }}, 'leetcode', '{{ topic.name }}', '{{ topic.description }}')"
+                                class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded text-xs font-medium transition-colors">
+                            Edit
+                        </button>
+                        <button onclick="deleteTopic({{ topic.id }}, 'leetcode')"
+                                class="bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded text-xs font-medium transition-colors">
+                            Delete
+                        </button>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Modal -->
+<div id="addModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+    <div class="bg-[#121829] p-6 rounded-lg border border-gray-700 w-full max-w-md mx-4">
+        <h2 class="text-xl font-semibold mb-4">Add New Topic</h2>
+        <form method="post" action="{% url 'admin_add_topic' %}">
+            {% csrf_token %}
+            <div class="mb-4">
+                <label class="block text-gray-300 mb-2">Domain</label>
+                <select name="domain" required class="w-full p-3 bg-[#0a0e1c] border border-gray-600 rounded text-white">
+                    <option value="ml">Machine Learning</option>
+                    <option value="dev">Development</option>
+                    <option value="leetcode">LeetCode</option>
+                </select>
+            </div>
+            <div class="mb-4">
+                <label class="block text-gray-300 mb-2">Name</label>
+                <input type="text" name="name" required class="w-full p-3 bg-[#0a0e1c] border border-gray-600 rounded text-white">
+            </div>
+            <div class="mb-6">
+                <label class="block text-gray-300 mb-2">Description</label>
+                <textarea name="description" rows="3" class="w-full p-3 bg-[#0a0e1c] border border-gray-600 rounded text-white"></textarea>
+            </div>
+            <div class="flex gap-3">
+                <button type="submit" class="flex-1 bg-primary hover:bg-blue-600 text-white py-2 rounded">
+                    Add Topic
+                </button>
+                <button type="button" onclick="closeModal('addModal')" class="flex-1 bg-gray-600 hover:bg-gray-700 text-white py-2 rounded">
+                    Cancel
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Edit Modal -->
+<div id="editModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+    <div class="bg-[#121829] p-6 rounded-lg border border-gray-700 w-full max-w-md mx-4">
+        <h2 class="text-xl font-semibold mb-4">Edit Topic</h2>
+        <form id="editForm" method="post">
+            {% csrf_token %}
+            <input type="hidden" name="domain" id="editDomain">
+            <div class="mb-4">
+                <label class="block text-gray-300 mb-2">Name</label>
+                <input type="text" name="name" id="editName" required class="w-full p-3 bg-[#0a0e1c] border border-gray-600 rounded text-white">
+            </div>
+            <div class="mb-6">
+                <label class="block text-gray-300 mb-2">Description</label>
+                <textarea name="description" id="editDescription" rows="3" class="w-full p-3 bg-[#0a0e1c] border border-gray-600 rounded text-white"></textarea>
+            </div>
+            <div class="flex gap-3">
+                <button type="submit" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white py-2 rounded">
+                    Update Topic
+                </button>
+                <button type="button" onclick="closeModal('editModal')" class="flex-1 bg-gray-600 hover:bg-gray-700 text-white py-2 rounded">
+                    Cancel
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Delete Modal -->
+<div id="deleteModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+    <div class="bg-[#121829] p-6 rounded-lg border border-gray-700 w-full max-w-md mx-4">
+        <h2 class="text-xl font-semibold mb-4 text-red-400">Delete Topic</h2>
+        <p class="text-gray-300 mb-6">Are you sure you want to delete this topic? This action cannot be undone.</p>
+        <form id="deleteForm" method="post">
+            {% csrf_token %}
+            <input type="hidden" name="domain" id="deleteDomain">
+            <div class="flex gap-3">
+                <button type="submit" class="flex-1 bg-red-600 hover:bg-red-700 text-white py-2 rounded">
+                    Delete Topic
+                </button>
+                <button type="button" onclick="closeModal('deleteModal')" class="flex-1 bg-gray-600 hover:bg-gray-700 text-white py-2 rounded">
+                    Cancel
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function openModal(modalId) {
+    document.getElementById(modalId).classList.remove('hidden');
+    document.getElementById(modalId).classList.add('flex');
+}
+
+function closeModal(modalId) {
+    document.getElementById(modalId).classList.add('hidden');
+    document.getElementById(modalId).classList.remove('flex');
+}
+
+function editTopic(id, domain, name, description) {
+    document.getElementById('editForm').action = `/admin-panel/topics/edit/${id}/`;
+    document.getElementById('editDomain').value = domain;
+    document.getElementById('editName').value = name;
+    document.getElementById('editDescription').value = description;
+    openModal('editModal');
+}
+
+function deleteTopic(id, domain) {
+    document.getElementById('deleteForm').action = `/admin-panel/topics/delete/${id}/`;
+    document.getElementById('deleteDomain').value = domain;
+    openModal('deleteModal');
+}
+</script>
+{% endblock %}

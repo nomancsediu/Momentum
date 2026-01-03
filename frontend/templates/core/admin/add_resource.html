@@ -1,0 +1,39 @@
+{% extends 'admin_base.html' %}
+
+{% block content %}
+<div class="p-8">
+    <h1 class="text-2xl font-bold mb-6">Add Resource</h1>
+    <div class="bg-[#121829] p-6 rounded-lg border border-gray-700 max-w-md">
+        <form method="post">
+            {% csrf_token %}
+            <div class="mb-4">
+                <label class="block text-gray-300 mb-2">Domain</label>
+                <select name="domain" required class="w-full p-3 bg-[#0a0e1c] border border-gray-600 rounded text-white">
+                    <option value="ml">Machine Learning</option>
+                    <option value="dev">Development</option>
+                </select>
+            </div>
+            <div class="mb-4">
+                <label class="block text-gray-300 mb-2">Topic ID</label>
+                <input type="number" name="topic_id" required class="w-full p-3 bg-[#0a0e1c] border border-gray-600 rounded text-white" placeholder="Enter topic ID">
+            </div>
+            <div class="mb-4">
+                <label class="block text-gray-300 mb-2">Name</label>
+                <input type="text" name="name" required class="w-full p-3 bg-[#0a0e1c] border border-gray-600 rounded text-white">
+            </div>
+            <div class="mb-6">
+                <label class="block text-gray-300 mb-2">URL</label>
+                <input type="url" name="url" class="w-full p-3 bg-[#0a0e1c] border border-gray-600 rounded text-white">
+            </div>
+            <div class="flex gap-3">
+                <button type="submit" class="flex-1 bg-primary hover:bg-blue-600 text-white py-2 rounded">
+                    Add Resource
+                </button>
+                <a href="{% url 'admin_resources' %}" class="flex-1 bg-gray-600 hover:bg-gray-700 text-white py-2 rounded text-center">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

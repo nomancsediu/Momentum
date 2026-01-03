@@ -1,0 +1,160 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Development Track{% endblock %}
+
+{% block content %}
+<!-- Search & Filter Bar -->
+<div class="bg-white dark:bg-[#121829] rounded-lg p-3 sm:p-4 mb-4 sm:mb-6 border border-gray-200 dark:border-gray-700">
+    <div class="flex flex-col md:flex-row gap-3 md:gap-4">
+        <div class="w-full md:w-4/5">
+            <input type="text" id="searchInput" placeholder="Search Development topics..." 
+                   class="w-full px-3 py-2 sm:px-4 sm:py-2 text-sm sm:text-base bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-900 dark:text-white placeholder-gray-500 focus:ring-2 focus:ring-primary focus:border-transparent">
+        </div>
+        <div class="flex gap-2 w-full md:w-1/5">
+            <select id="statusFilter" class="flex-1 px-2 py-2 sm:px-4 sm:py-2 text-xs sm:text-sm bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-900 dark:text-white focus:ring-2 focus:ring-primary">
+                <option value="all">All Topics</option>
+                <option value="completed">Completed</option>
+                <option value="progress">In Progress</option>
+                <option value="not-started">Not Started</option>
+            </select>
+            <button onclick="clearFilters()" class="px-3 py-2 sm:px-4 sm:py-2 bg-gray-500 hover:bg-gray-600 text-white rounded-lg transition-colors">
+                <span class="material-symbols-outlined text-sm">clear</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<div id="topicsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+    {% for topic in topics %}
+    <div class="topic-card bg-white dark:bg-[#121829] rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 cursor-pointer border border-gray-200 dark:border-gray-700 hover:border-primary/50" 
+         onclick="window.location.href='{% url 'development_topic_detail' topic.id %}'" 
+         data-name="{{ topic.name|lower }}" 
+         data-description="{{ topic.description|lower }}" 
+         data-status="{% if topic.is_completed %}completed{% elif topic.completed_resources > 0 %}progress{% else %}not-started{% endif %}">
+        <div class="p-4 sm:p-6">
+            <div class="flex items-start justify-between mb-4">
+                <div class="flex items-center gap-3">
+                    <div class="p-1.5 sm:p-2 bg-primary/10 rounded-lg">
+                        <span class="material-symbols-outlined text-lg sm:text-xl text-primary">developer_mode</span>
+                    </div>
+                    <div>
+                        <h3 class="text-base sm:text-lg font-bold text-gray-900 dark:text-white">{{ topic.name }}</h3>
+                        <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">{{ topic.resources.count }} resources</p>
+                    </div>
+                </div>
+                <span class="material-symbols-outlined text-gray-400 hover:text-primary transition-colors">arrow_forward</span>
+            </div>
+            
+            <p class="text-sm text-gray-600 dark:text-gray-400 mb-6 leading-relaxed">{{ topic.description|truncatewords:12 }}</p>
+            
+            <!-- Progress Bar -->
+            <div class="mb-4">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Progress</span>
+                    <span class="text-sm text-gray-500 dark:text-gray-400">{{ topic.completed_resources }}/{{ topic.resources.count }}</span>
+                </div>
+                <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                    <div class="bg-primary h-2 rounded-full transition-all duration-300" style="width: {% if topic.resources.count %}{% widthratio topic.completed_resources topic.resources.count 100 %}{% else %}0{% endif %}%"></div>
+                </div>
+                <div class="flex justify-between items-center mt-2">
+                    <span class="text-xs text-gray-500 dark:text-gray-400">{% if topic.resources.count %}{% widthratio topic.completed_resources topic.resources.count 100 %}{% else %}0{% endif %}% Complete</span>
+                </div>
+            </div>
+            
+            <div class="flex items-center justify-between pt-4 border-t border-gray-100 dark:border-gray-700">
+                <div class="flex items-center gap-2">
+                    <div class="w-2 h-2 {% if topic.is_completed %}bg-green-500{% elif topic.completed_resources > 0 %}bg-orange-500{% else %}bg-gray-500{% endif %} rounded-full"></div>
+                    <span class="text-sm font-medium {% if topic.is_completed %}text-green-600 dark:text-green-400{% elif topic.completed_resources > 0 %}text-orange-600 dark:text-orange-400{% else %}text-gray-600 dark:text-gray-400{% endif %} whitespace-nowrap">
+                        {% if topic.is_completed %}Completed{% elif topic.completed_resources > 0 %}In Progress{% else %}Not Started{% endif %}
+                    </span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <div class="w-2 h-2 bg-gray-400 rounded-full"></div>
+                    <span class="text-sm text-gray-500 dark:text-gray-400 whitespace-nowrap">{{ topic.resources.count }} total</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-span-full text-center py-16">
+        <div class="bg-gray-100 dark:bg-gray-800 rounded-full w-20 h-20 flex items-center justify-center mx-auto mb-4">
+            <span class="material-symbols-outlined text-4xl text-gray-400 dark:text-gray-600">developer_mode</span>
+        </div>
+        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">No Development Topics Available</h3>
+        <p class="text-gray-500 dark:text-gray-400">Contact admin to add development topics.</p>
+    </div>
+    {% endfor %}
+</div>
+
+{% include 'core/pagination.html' %}
+
+<script>
+const searchInput = document.getElementById('searchInput');
+const statusFilter = document.getElementById('statusFilter');
+const topicCards = document.querySelectorAll('.topic-card');
+
+function filterTopics() {
+    const searchTerm = searchInput.value.toLowerCase();
+    const statusValue = statusFilter.value;
+    
+    topicCards.forEach(card => {
+        const name = card.dataset.name;
+        const description = card.dataset.description;
+        const status = card.dataset.status;
+        
+        const matchesSearch = name.includes(searchTerm) || description.includes(searchTerm);
+        const matchesStatus = statusValue === 'all' || status === statusValue;
+        
+        if (matchesSearch && matchesStatus) {
+            card.style.display = 'block';
+            card.style.animation = 'fadeIn 0.3s ease-in';
+        } else {
+            card.style.display = 'none';
+        }
+    });
+    
+    // Show no results message
+    const visibleCards = Array.from(topicCards).filter(card => card.style.display !== 'none');
+    const grid = document.getElementById('topicsGrid');
+    
+    let noResultsMsg = document.getElementById('noResults');
+    if (visibleCards.length === 0) {
+        if (!noResultsMsg) {
+            noResultsMsg = document.createElement('div');
+            noResultsMsg.id = 'noResults';
+            noResultsMsg.className = 'col-span-full text-center py-16';
+            noResultsMsg.innerHTML = `
+                <div class="bg-gray-100 dark:bg-gray-800 rounded-full w-20 h-20 flex items-center justify-center mx-auto mb-4">
+                    <span class="material-symbols-outlined text-4xl text-gray-400">search_off</span>
+                </div>
+                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">No Topics Found</h3>
+                <p class="text-gray-500 dark:text-gray-400">Try adjusting your search or filter criteria.</p>
+            `;
+            grid.appendChild(noResultsMsg);
+        }
+    } else if (noResultsMsg) {
+        noResultsMsg.remove();
+    }
+}
+
+function clearFilters() {
+    searchInput.value = '';
+    statusFilter.value = 'all';
+    filterTopics();
+}
+
+searchInput.addEventListener('input', filterTopics);
+statusFilter.addEventListener('change', filterTopics);
+
+// Add CSS animation
+const style = document.createElement('style');
+style.textContent = `
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+`;
+document.head.appendChild(style);
+</script>
+
+{% endblock %}

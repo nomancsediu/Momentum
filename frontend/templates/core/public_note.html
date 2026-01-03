@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>{{ note.title }} - Momentum</title>
+
+    
+    <!-- Open Graph Meta Tags for Social Media Preview -->
+    <meta property="og:title" content="{{ note.title }}">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="{{ request.build_absolute_uri }}">
+    <meta property="og:site_name" content="Momentum">
+    
+    <!-- Twitter Card Meta Tags -->
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="{{ note.title }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet"/>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,typography"></script>
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#4361ee",
+                    },
+                    fontFamily: {
+                        display: ["Inter", "sans-serif"],
+                    },
+                },
+            },
+        };
+    </script>
+    <style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .note-content {
+            line-height: 1.7;
+            font-size: 16px;
+            word-wrap: break-word;
+        }
+        .note-content h1 { font-size: 2rem; font-weight: 700; margin: 2rem 0 1rem 0; color: #4361ee; }
+        .note-content h2 { font-size: 1.5rem; font-weight: 600; margin: 1.5rem 0 0.75rem 0; color: #4361ee; }
+        .note-content h3 { font-size: 1.25rem; font-weight: 600; margin: 1.25rem 0 0.5rem 0; color: #4361ee; }
+        .note-content p { margin: 0.75rem 0; }
+        .note-content strong { font-weight: 700; color: inherit; }
+        .note-content em { font-style: italic; }
+        .note-content u { text-decoration: underline; }
+        .note-content s { text-decoration: line-through; }
+        .note-content a { color: #4361ee; text-decoration: underline; }
+        .note-content a:hover { color: #3451d4; }
+        .note-content ul { list-style-type: disc; margin: 1rem 0; padding-left: 2rem; }
+        .note-content ol { list-style-type: decimal; margin: 1rem 0; padding-left: 2rem; }
+        .note-content li { margin: 0.5rem 0; display: list-item; }
+        .note-content ul ul { list-style-type: circle; }
+        .note-content ul ul ul { list-style-type: square; }
+        .note-content blockquote { 
+            border-left: 4px solid #4361ee; 
+            padding-left: 1rem; 
+            margin: 1.5rem 0; 
+            font-style: italic; 
+            color: #6b7280; 
+        }
+        .dark .note-content blockquote { color: #9ca3af; }
+        .note-content pre { 
+            background: #f3f4f6; 
+            padding: 1rem; 
+            border-radius: 0.5rem; 
+            overflow-x: auto; 
+            margin: 1rem 0;
+            font-family: 'Courier New', monospace;
+        }
+        .dark .note-content pre { background: #1f2937; }
+        .note-content code { 
+            background: #f3f4f6; 
+            padding: 0.125rem 0.375rem; 
+            border-radius: 0.25rem; 
+            font-size: 0.875rem;
+            font-family: 'Courier New', monospace;
+        }
+        .dark .note-content code { background: #374151; color: #e5e7eb; }
+        .note-content pre code { background: transparent; padding: 0; }
+        .note-content img { max-width: 100%; height: auto; border-radius: 0.5rem; margin: 1rem 0; }
+        .note-content table { border-collapse: collapse; width: 100%; margin: 1rem 0; }
+        .note-content th, .note-content td { border: 1px solid #d1d5db; padding: 0.5rem; text-align: left; }
+        .dark .note-content th, .dark .note-content td { border-color: #4b5563; }
+        .note-content th { background: #f3f4f6; font-weight: 600; }
+        .dark .note-content th { background: #374151; }
+        .note-content hr { border: 0; border-top: 2px solid #e5e7eb; margin: 2rem 0; }
+        .dark .note-content hr { border-top-color: #4b5563; }
+        .content-collapsed {
+            max-height: 300px;
+            overflow: hidden;
+            position: relative;
+        }
+        .content-collapsed::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 80px;
+            background: linear-gradient(to bottom, transparent, #f9fafb 80%);
+            pointer-events: none;
+        }
+        .dark .content-collapsed::after {
+            background: linear-gradient(to bottom, transparent, #1f2937 80%);
+        }
+        @media (max-width: 640px) {
+            .note-content { font-size: 14px; }
+            .note-content h1 { font-size: 1.5rem; }
+            .note-content h2 { font-size: 1.25rem; }
+            .note-content h3 { font-size: 1.1rem; }
+            .note-content ul, .note-content ol { padding-left: 1.5rem; }
+        }
+    </style>
+</head>
+<body class="bg-white dark:bg-gray-900 font-display text-gray-900 dark:text-gray-100">
+    <!-- Header -->
+    <header class="border-b border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 py-3 sm:py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <div class="bg-red-500 text-white p-1.5 sm:p-2 rounded-lg">
+                        <svg width="16" height="16" class="sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="12" cy="12" r="10" stroke="white" strokeWidth="2" fill="none"/>
+                            <circle cx="12" cy="12" r="6" stroke="white" strokeWidth="2" fill="none"/>
+                            <circle cx="12" cy="12" r="2" fill="white"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-base sm:text-lg font-bold text-gray-900 dark:text-white">Momentum</h1>
+                        <p class="text-xs text-gray-500 dark:text-gray-400 hidden sm:block">Public Note</p>
+                    </div>
+                </div>
+                
+                <button onclick="copyShareLink()" class="flex items-center gap-1 sm:gap-2 px-2 sm:px-3 py-1.5 text-xs sm:text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 rounded-lg transition-colors">
+                    <span class="material-symbols-outlined text-sm">share</span>
+                    <span class="hidden sm:inline">Share</span>
+                </button>
+            </div>
+        </div>
+    </header>
+    
+    <!-- Main Content -->
+    <main class="max-w-4xl mx-auto py-4 sm:py-8 px-4 sm:px-6">
+        <article>
+            <!-- Note Header -->
+            <header class="mb-4 sm:mb-6">
+                <h1 class="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900 dark:text-white mb-3 sm:mb-4 leading-tight">{{ note.title }}</h1>
+                
+                <!-- Author Info -->
+                <div class="flex items-center gap-2 sm:gap-3 text-gray-600 dark:text-gray-400">
+                    {% if note.user.userprofile.avatar %}
+                        <img src="{{ note.user.userprofile.avatar.url }}" alt="{{ note.user.get_full_name|default:note.user.username }}" class="w-8 h-8 sm:w-10 sm:h-10 rounded-full object-cover">
+                    {% else %}
+                        <div class="w-8 h-8 sm:w-10 sm:h-10 bg-primary rounded-full flex items-center justify-center text-white font-bold text-sm sm:text-base">
+                            {{ note.user.first_name.0|default:note.user.username.0|upper }}
+                        </div>
+                    {% endif %}
+                    <div>
+                        <div class="font-semibold text-gray-900 dark:text-white text-sm sm:text-base">
+                            {% if note.user.first_name and note.user.last_name %}
+                                {{ note.user.first_name }} {{ note.user.last_name }}
+                            {% else %}
+                                {{ note.user.username }}
+                            {% endif %}
+                        </div>
+                        <div class="text-xs sm:text-sm flex items-center gap-1.5 sm:gap-2">
+                            <span class="hidden sm:inline">{{ note.created_at|date:"F d, Y" }}</span>
+                            <span class="sm:hidden">{{ note.created_at|date:"M d, Y" }}</span>
+                            {% if note.updated_at != note.created_at %}
+                                <span class="hidden sm:inline">•</span>
+                                <span class="hidden sm:inline">Updated {{ note.updated_at|date:"M d, Y" }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </header>
+            
+            <!-- Note Content Box -->
+            <div class="bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4 sm:p-6">
+                <div id="noteContent" class="note-content text-gray-800 dark:text-gray-200 content-collapsed">
+                    {{ note.content|safe }}
+                </div>
+                <button id="seeMoreBtn" onclick="toggleContent()" class="mt-3 sm:mt-4 text-primary hover:text-blue-600 font-medium text-xs sm:text-sm flex items-center gap-1 transition-colors">
+                    <span id="btnText">See More</span>
+                    <span id="btnIcon" class="material-symbols-outlined text-sm">expand_more</span>
+                </button>
+            </div>
+        </article>
+        
+        <!-- Footer -->
+        <footer class="mt-6 sm:mt-8 pt-4 sm:pt-6 border-t border-gray-200 dark:border-gray-700 text-center">
+            <div class="flex items-center justify-center gap-1.5 sm:gap-2 text-gray-500 dark:text-gray-400 mb-2">
+                <div class="bg-red-500 text-white p-1 rounded">
+                    <svg width="14" height="14" class="sm:w-4 sm:h-4" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="12" cy="12" r="10" stroke="white" strokeWidth="2" fill="none"/>
+                        <circle cx="12" cy="12" r="6" stroke="white" strokeWidth="2" fill="none"/>
+                        <circle cx="12" cy="12" r="2" fill="white"/>
+                    </svg>
+                </div>
+                <span class="font-medium text-sm sm:text-base">Created with Momentum</span>
+            </div>
+            <p class="text-xs sm:text-sm text-gray-400 dark:text-gray-500">
+                A learning management system for tracking your progress
+            </p>
+        </footer>
+    </main>
+    
+    <script>
+        function copyShareLink() {
+            const url = window.location.href;
+            navigator.clipboard.writeText(url).then(() => {
+                const button = event.target.closest('button');
+                const originalText = button.innerHTML;
+                button.innerHTML = '<span class="material-symbols-outlined text-sm">check</span>Copied!';
+                button.classList.add('text-green-600', 'bg-green-100', 'dark:bg-green-900', 'dark:text-green-400');
+                setTimeout(() => {
+                    button.innerHTML = originalText;
+                    button.classList.remove('text-green-600', 'bg-green-100', 'dark:bg-green-900', 'dark:text-green-400');
+                }, 2000);
+            });
+        }
+        
+        function toggleContent() {
+            const content = document.getElementById('noteContent');
+            const btn = document.getElementById('seeMoreBtn');
+            const btnText = document.getElementById('btnText');
+            const btnIcon = document.getElementById('btnIcon');
+            
+            if (content.classList.contains('content-collapsed')) {
+                content.classList.remove('content-collapsed');
+                btnText.textContent = 'See Less';
+                btnIcon.textContent = 'expand_less';
+            } else {
+                content.classList.add('content-collapsed');
+                btnText.textContent = 'See More';
+                btnIcon.textContent = 'expand_more';
+                content.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+        
+        // Check if content needs "See More" button
+        window.addEventListener('load', () => {
+            const content = document.getElementById('noteContent');
+            const btn = document.getElementById('seeMoreBtn');
+            
+            if (content.scrollHeight <= 300) {
+                content.classList.remove('content-collapsed');
+                btn.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,192 @@
+{% extends 'base.html' %}
+
+{% block page_title %}{{ topic.name }} - LeetCode{% endblock %}
+
+{% block content %}
+<div class="bg-white dark:bg-[#121829] rounded-xl shadow-lg border border-gray-200 dark:border-gray-700">
+    <div class="p-4 sm:p-6 lg:p-8 border-b border-gray-100 dark:border-gray-700">
+        <div class="flex flex-col sm:flex-row items-start justify-between gap-4 mb-6">
+            <div class="flex items-center gap-3 sm:gap-4">
+                <div class="p-2 sm:p-3 bg-primary/10 rounded-xl">
+                    <span class="material-symbols-outlined text-xl sm:text-2xl text-primary">code</span>
+                </div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900 dark:text-white">{{ topic.name }}</h1>
+                    <p class="text-sm sm:text-base lg:text-lg text-gray-600 dark:text-gray-400 mt-1 sm:mt-2">{{ topic.description }}</p>
+                </div>
+            </div>
+            <a href="{% url 'leetcode_tracker' %}" class="flex items-center gap-2 text-primary hover:text-blue-600 font-medium transition-colors bg-primary/5 px-3 py-2 sm:px-4 sm:py-2 rounded-lg hover:bg-primary/10 text-sm whitespace-nowrap">
+                <span class="material-symbols-outlined text-sm">arrow_back</span>
+                <span class="hidden sm:inline">Back to Topics</span>
+                <span class="sm:hidden">Back</span>
+            </a>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4 lg:gap-6">
+            <div class="bg-gray-50 dark:bg-gray-800/30 rounded-lg p-3 sm:p-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-3 h-3 bg-blue-500 rounded-full"></div>
+                    <span class="text-sm font-medium text-gray-900 dark:text-white">Total Problems</span>
+                </div>
+                <p class="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white mt-2">{{ topic.problems.count }}</p>
+            </div>
+            
+            <div class="bg-gray-50 dark:bg-gray-800/30 rounded-lg p-3 sm:p-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-3 h-3 bg-green-500 rounded-full"></div>
+                    <span class="text-sm font-medium text-gray-900 dark:text-white">Solved</span>
+                </div>
+                <p class="text-xl sm:text-2xl font-bold text-green-600 dark:text-green-400 mt-2">{{ solved_problems }}</p>
+            </div>
+            
+            <div class="bg-gray-50 dark:bg-gray-800/30 rounded-lg p-3 sm:p-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-3 h-3 {% if solved_problems == topic.problems.count and topic.problems.count > 0 %}bg-green-500{% else %}bg-orange-500{% endif %} rounded-full"></div>
+                    <span class="text-sm font-medium text-gray-900 dark:text-white">Status</span>
+                </div>
+                <p class="text-base sm:text-lg font-bold {% if solved_problems == topic.problems.count and topic.problems.count > 0 %}text-green-600 dark:text-green-400{% else %}text-orange-600 dark:text-orange-400{% endif %} mt-2">
+                    {% if solved_problems == topic.problems.count and topic.problems.count > 0 %}Completed{% else %}In Progress{% endif %}
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="p-4 sm:p-6 lg:p-8">
+        <h2 class="text-lg sm:text-xl font-bold text-gray-900 dark:text-white mb-4 sm:mb-6">Coding Problems</h2>
+        <div class="space-y-2 sm:space-y-3">
+            {% for problem in problems %}
+            <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 p-3 sm:p-4 lg:p-5 bg-gray-50 dark:bg-gray-800/30 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800/50 transition-all duration-200 border border-gray-100 dark:border-gray-700">
+                <div class="flex items-center gap-3 sm:gap-4 w-full sm:w-auto">
+                    <button class="toggle-problem" data-problem-id="{{ problem.id }}">
+                        {% if problem.solved_date %}
+                            <span class="material-symbols-outlined text-green-500 text-xl sm:text-2xl" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+                        {% else %}
+                            <span class="material-symbols-outlined text-gray-400 text-xl sm:text-2xl hover:text-green-500 transition-colors">radio_button_unchecked</span>
+                        {% endif %}
+                    </button>
+                    
+                    <div>
+                        <h3 class="font-semibold text-gray-900 dark:text-white text-sm sm:text-base lg:text-lg">{{ problem.title }}</h3>
+                        <div class="flex items-center gap-2 mt-1">
+                            <span class="px-2 py-1 text-xs font-medium rounded-full
+                                {% if problem.difficulty == 'Easy' %}bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400
+                                {% elif problem.difficulty == 'Medium' %}bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400
+                                {% else %}bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400{% endif %}">
+                                {{ problem.difficulty }}
+                            </span>
+                            {% if problem.solved_date %}
+                                <span class="px-2 py-1 text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400 rounded-full">Solved {{ problem.solved_date|date:"M d" }}</span>
+                            {% else %}
+                                <span class="px-2 py-1 text-xs font-medium bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-400 rounded-full">Not Solved</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                
+                {% if problem.leetcode_url %}
+                <a href="{{ problem.leetcode_url }}" target="_blank" class="flex items-center gap-1 sm:gap-2 text-primary hover:text-blue-600 transition-colors bg-primary/5 px-2 py-1.5 sm:px-3 sm:py-2 rounded-lg hover:bg-primary/10">
+                    <span class="material-symbols-outlined text-sm">open_in_new</span>
+                    <span class="text-xs sm:text-sm font-medium">Open</span>
+                </a>
+                {% endif %}
+            </div>
+            {% empty %}
+            <div class="text-center py-16">
+                <div class="bg-gray-100 dark:bg-gray-800 rounded-full w-20 h-20 flex items-center justify-center mx-auto mb-4">
+                    <span class="material-symbols-outlined text-4xl text-gray-400 dark:text-gray-600">code</span>
+                </div>
+                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">No Problems Available</h3>
+                <p class="text-gray-500 dark:text-gray-400">This topic doesn't have any problems yet.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const toggleButtons = document.querySelectorAll('.toggle-problem');
+    
+    toggleButtons.forEach(button => {
+        button.addEventListener('click', function(e) {
+            e.preventDefault();
+            const problemId = this.dataset.problemId;
+            const icon = this.querySelector('.material-symbols-outlined');
+            const isSolved = icon.textContent === 'check_circle';
+            
+            fetch(`/leetcode/toggle/${problemId}/`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token }}'
+                },
+                body: JSON.stringify({
+                    action: isSolved ? 'unsolve' : 'solve'
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success' && !isSolved) {
+                    showSuccessAnimation('Problem solved! 🎆');
+                    setTimeout(() => location.reload(), 1500);
+                } else {
+                    location.reload();
+                }
+            })
+            .catch(error => console.error('Error:', error));
+        });
+    });
+});
+
+function showSuccessAnimation(message) {
+    // Create confetti effect
+    createConfetti();
+    
+    // Show success toast
+    if (typeof Swal !== 'undefined') {
+        Swal.fire({
+            title: 'Awesome! 🚀',
+            text: message,
+            icon: 'success',
+            background: '#121829',
+            color: '#fff',
+            timer: 1500,
+            showConfirmButton: false,
+            toast: true,
+            position: 'top-end'
+        });
+    }
+}
+
+function createConfetti() {
+    for (let i = 0; i < 30; i++) {
+        createConfettiPiece();
+    }
+}
+
+function createConfettiPiece() {
+    const confetti = document.createElement('div');
+    confetti.style.cssText = `
+        position: fixed;
+        width: 8px;
+        height: 8px;
+        background: ${['#ff6b6b', '#4ecdc4', '#45b7d1', '#96ceb4', '#feca57'][Math.floor(Math.random() * 5)]};
+        left: ${Math.random() * 100}vw;
+        top: -10px;
+        z-index: 9999;
+        pointer-events: none;
+        border-radius: 50%;
+    `;
+    
+    document.body.appendChild(confetti);
+    
+    confetti.animate([
+        { transform: 'translateY(0) rotate(0deg)', opacity: 1 },
+        { transform: `translateY(100vh) rotate(${Math.random() * 360}deg)`, opacity: 0 }
+    ], {
+        duration: Math.random() * 2000 + 1000,
+        easing: 'cubic-bezier(0.25, 0.46, 0.45, 0.94)'
+    }).onfinish = () => confetti.remove();
+}
+</script>
+{% endblock %}

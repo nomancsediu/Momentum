@@ -1,0 +1,44 @@
+{% if topics.has_other_pages or notes.has_other_pages %}
+<div class="flex items-center justify-between mt-8 px-4 py-3 bg-white dark:bg-[#121829] border border-gray-200 dark:border-gray-700 rounded-lg">
+    <div class="flex items-center text-sm text-gray-500 dark:text-gray-400">
+        <span>
+            Showing 
+            <span class="font-medium text-gray-900 dark:text-white">{{ topics.start_index|default:notes.start_index }}</span>
+            to 
+            <span class="font-medium text-gray-900 dark:text-white">{{ topics.end_index|default:notes.end_index }}</span>
+            of 
+            <span class="font-medium text-gray-900 dark:text-white">{{ topics.paginator.count|default:notes.paginator.count }}</span>
+            results
+        </span>
+    </div>
+    
+    <div class="flex items-center gap-2">
+        {% if topics.has_previous or notes.has_previous %}
+            <a href="?page={{ topics.previous_page_number|default:notes.previous_page_number }}" 
+               class="px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-md hover:bg-gray-50 dark:bg-gray-800 dark:border-gray-600 dark:text-gray-400 dark:hover:bg-gray-700">
+                Previous
+            </a>
+        {% endif %}
+        
+        {% for num in topics.paginator.page_range|default:notes.paginator.page_range %}
+            {% if num == topics.number or num == notes.number %}
+                <span class="px-3 py-2 text-sm font-medium text-white bg-primary border border-primary rounded-md">
+                    {{ num }}
+                </span>
+            {% elif num > topics.number|add:'-3'|default:notes.number|add:'-3' and num < topics.number|add:'3'|default:notes.number|add:'3' %}
+                <a href="?page={{ num }}" 
+                   class="px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-md hover:bg-gray-50 dark:bg-gray-800 dark:border-gray-600 dark:text-gray-400 dark:hover:bg-gray-700">
+                    {{ num }}
+                </a>
+            {% endif %}
+        {% endfor %}
+        
+        {% if topics.has_next or notes.has_next %}
+            <a href="?page={{ topics.next_page_number|default:notes.next_page_number }}" 
+               class="px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-md hover:bg-gray-50 dark:bg-gray-800 dark:border-gray-600 dark:text-gray-400 dark:hover:bg-gray-700">
+                Next
+            </a>
+        {% endif %}
+    </div>
+</div>
+{% endif %}

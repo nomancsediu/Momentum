@@ -1,0 +1,170 @@
+{% extends 'base.html' %}
+
+{% block title %}AI Assistant - Momentum{% endblock %}
+{% block page_title %}AI Assistant{% endblock %}
+
+{% block content %}
+<input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+
+<div class="h-full flex items-center justify-center px-2 sm:px-0">
+    <div class="bg-[#121829] rounded-xl border border-gray-700 flex flex-col w-full max-w-4xl h-[85vh] sm:h-[80vh]">
+        <div class="p-4 sm:p-6 border-b border-gray-700">
+            <div class="flex items-center gap-2 sm:gap-3">
+                <div class="p-2 sm:p-3 bg-purple-500/20 rounded-xl">
+                    <span class="material-symbols-outlined text-xl sm:text-2xl text-purple-400">smart_toy</span>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-2xl font-bold text-white">AI Assistant</h1>
+                    <p class="text-xs sm:text-base text-gray-400 mt-1 hidden sm:block">Ask me anything about programming, ML, or your learning journey!</p>
+                    <p class="text-xs text-gray-400 mt-1 sm:hidden">Ask me anything!</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="flex-1 p-3 sm:p-6 overflow-y-auto space-y-4 sm:space-y-6" id="chatMessages">
+        </div>
+        
+        <div class="p-3 sm:p-6 border-t border-gray-700">
+            <div class="flex gap-2 sm:gap-3">
+                <input type="text" id="aiInput" placeholder="Type your question..." 
+                       class="flex-1 px-3 py-2.5 sm:px-4 sm:py-3 text-sm sm:text-base bg-gray-800 border border-gray-600 rounded-lg text-white focus:ring-2 focus:ring-purple-500 focus:border-purple-500" 
+                       onkeypress="if(event.key==='Enter') sendMessage()">
+                <button onclick="sendMessage()" 
+                        class="px-4 py-2.5 sm:px-6 sm:py-3 bg-purple-500 hover:bg-purple-600 text-white rounded-lg transition-colors flex items-center gap-2">
+                    <span class="material-symbols-outlined text-sm sm:text-base">send</span>
+                    <span class="hidden sm:inline">Send</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+async function sendMessage() {
+    const input = document.getElementById('aiInput');
+    const messages = document.getElementById('chatMessages');
+    const message = input.value.trim();
+    
+    if (!message) return;
+    
+    // Add user message
+    messages.innerHTML += `
+        <div class="mb-3 sm:mb-4 flex justify-end">
+            <div class="bg-primary text-white p-3 sm:p-4 rounded-lg max-w-[85%] sm:max-w-xs lg:max-w-md text-sm sm:text-base">
+                <div class="flex items-center gap-2 mb-2">
+                    <span class="material-symbols-outlined text-sm sm:text-base">person</span>
+                    <span class="font-semibold text-sm sm:text-base">You</span>
+                </div>
+                ${message}
+            </div>
+        </div>
+    `;
+    
+    input.value = '';
+    messages.scrollTop = messages.scrollHeight;
+    
+    // Add loading indicator
+    messages.innerHTML += `
+        <div class="mb-3 sm:mb-4" id="loading">
+            <div class="bg-gray-700 text-gray-300 p-3 sm:p-4 rounded-lg max-w-[85%] sm:max-w-xs lg:max-w-md text-sm sm:text-base">
+                <div class="flex items-center gap-2 mb-2">
+                    <span class="material-symbols-outlined text-purple-400 text-sm sm:text-base">smart_toy</span>
+                    <span class="font-semibold text-sm sm:text-base">AI Assistant</span>
+                </div>
+                <div class="flex items-center gap-2 text-sm sm:text-base">
+                    <div class="animate-spin rounded-full h-4 w-4 border-b-2 border-purple-400"></div>
+                    <span class="animate-pulse">Thinking...</span>
+                </div>
+            </div>
+        </div>
+    `;
+    messages.scrollTop = messages.scrollHeight;
+    
+    try {
+        const response = await fetch('/ai-chat/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+            },
+            body: JSON.stringify({ message: message })
+        });
+        
+        const data = await response.json();
+        
+        // Remove loading indicator
+        document.getElementById('loading').remove();
+        
+        // Add AI response
+        const responseId = 'ai-response-' + Date.now();
+        messages.innerHTML += `
+            <div class="mb-3 sm:mb-4">
+                <div class="bg-gray-700 text-gray-300 p-3 sm:p-4 rounded-lg max-w-full text-sm sm:text-base">
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="material-symbols-outlined text-purple-400 text-sm sm:text-base">smart_toy</span>
+                        <span class="font-semibold text-sm sm:text-base">AI Assistant</span>
+                    </div>
+                    <div class="max-w-none" id="${responseId}"></div>
+                </div>
+            </div>
+        `;
+        
+        // Format and render the response using marked.js
+        const responseDiv = document.getElementById(responseId);
+        let markdownText = data.response || 'Sorry, I could not process your request.';
+        
+        // Simple markdown parser
+        function parseMarkdown(text) {
+            return text
+                // Headers
+                .replace(/^### (.*$)/gim, '<h3 class="text-base sm:text-lg font-bold text-white mt-3 sm:mt-4 mb-2">$1</h3>')
+                .replace(/^## (.*$)/gim, '<h2 class="text-lg sm:text-xl font-bold text-white mt-3 sm:mt-4 mb-2">$1</h2>')
+                .replace(/^# (.*$)/gim, '<h1 class="text-xl sm:text-2xl font-bold text-white mt-3 sm:mt-4 mb-2">$1</h1>')
+                // Bold
+                .replace(/\*\*(.*?)\*\*/g, '<strong class="font-bold text-white">$1</strong>')
+                // Italic
+                .replace(/\*(.*?)\*/g, '<em class="italic text-purple-300">$1</em>')
+                // Code blocks
+                .replace(/```([\s\S]*?)```/g, '<pre class="bg-gray-800 p-2 sm:p-3 rounded-lg my-2 sm:my-3 overflow-x-auto text-xs sm:text-sm"><code class="text-green-300">$1</code></pre>')
+                // Inline code
+                .replace(/`([^`]+)`/g, '<code class="bg-gray-600 px-1.5 py-0.5 sm:px-2 sm:py-1 rounded text-yellow-300 font-mono text-xs sm:text-sm">$1</code>')
+                // Lists
+                .replace(/^\* (.+)$/gm, '<li class="flex items-start mb-1"><span class="text-purple-400 mr-2">•</span><span>$1</span></li>')
+                .replace(/^\d+\. (.+)$/gm, '<li class="flex items-start mb-1 ml-4"><span class="text-purple-400 mr-2 font-mono">$1.</span><span>$2</span></li>')
+                // Paragraphs
+                .replace(/\n\n/g, '</p><p class="mb-3">')
+                .replace(/\n/g, '<br>');
+        }
+        
+        let htmlContent = parseMarkdown(markdownText);
+        
+        // Wrap consecutive list items in ul tags
+        htmlContent = htmlContent.replace(/(<li[^>]*>.*?<\/li>\s*)+/g, '<ul class="space-y-1 my-3">$&</ul>');
+        
+        // Wrap in paragraph if no other block elements
+        if (!htmlContent.includes('<h') && !htmlContent.includes('<ul') && !htmlContent.includes('<pre')) {
+            htmlContent = '<p class="mb-3">' + htmlContent + '</p>';
+        }
+        
+        responseDiv.innerHTML = '<div class="text-gray-300 leading-relaxed">' + htmlContent + '</div>';
+    } catch (error) {
+        document.getElementById('loading').remove();
+        messages.innerHTML += `
+            <div class="mb-3 sm:mb-4">
+                <div class="bg-red-500/20 text-red-300 p-3 sm:p-4 rounded-lg max-w-[85%] sm:max-w-xs lg:max-w-md text-sm sm:text-base">
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="material-symbols-outlined text-sm sm:text-base">error</span>
+                        <span class="font-semibold text-sm sm:text-base">Error</span>
+                    </div>
+                    Could not connect to AI service. Please try again.
+                </div>
+            </div>
+        `;
+    }
+    
+    messages.scrollTop = messages.scrollHeight;
+}
+</script>
+{% endblock %}

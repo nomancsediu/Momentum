@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+
+{% block page_title %}{{ quiz.title }}{% endblock %}
+
+{% block content %}
+<div class="bg-white dark:bg-[#121829] rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 mx-4 sm:mx-0">
+    <div class="p-4 sm:p-6 lg:p-8 border-b border-gray-100 dark:border-gray-700">
+        <div class="flex items-center gap-3 sm:gap-4 mb-4 sm:mb-6">
+            <div class="w-10 h-10 sm:w-12 sm:h-12 bg-primary/10 rounded-full flex items-center justify-center">
+                <span class="material-symbols-outlined text-xl sm:text-2xl text-primary">quiz</span>
+            </div>
+            <div>
+                <h1 class="text-lg sm:text-xl lg:text-2xl font-bold text-gray-900 dark:text-white">{{ quiz.title }}</h1>
+                <p class="text-sm sm:text-base text-gray-600 dark:text-gray-400">{{ quiz.description }}</p>
+            </div>
+        </div>
+        
+        <div class="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-3 sm:p-4">
+            <div class="flex items-start gap-2 sm:gap-3">
+                <span class="material-symbols-outlined text-blue-600 dark:text-blue-400 mt-1 text-sm sm:text-base">info</span>
+                <div>
+                    <h3 class="text-sm sm:text-base font-medium text-blue-900 dark:text-blue-100 mb-1">Quiz Instructions</h3>
+                    <ul class="text-xs sm:text-sm text-blue-800 dark:text-blue-200 space-y-1">
+                        <li>• You need {{ quiz.pass_percentage }}% to pass this quiz</li>
+                        <li>• Total questions: {{ questions|length }}</li>
+                        <li>• Select the best answer for each question</li>
+                        <li>• You can retake the quiz if you don't pass</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <form method="post" action="{% url 'submit_quiz' track quiz.id %}" class="p-4 sm:p-6 lg:p-8">
+        {% csrf_token %}
+        
+        <div class="space-y-4 sm:space-y-6 lg:space-y-8">
+            {% for question in questions %}
+            <div class="bg-gray-50 dark:bg-gray-800/30 rounded-lg p-4 sm:p-5 lg:p-6">
+                <h3 class="text-base sm:text-lg font-medium text-gray-900 dark:text-white mb-3 sm:mb-4">
+                    Question {{ forloop.counter }}: {{ question.question_text }}
+                </h3>
+                
+                <div class="space-y-2 sm:space-y-3">
+                    <label class="flex items-start gap-2 sm:gap-3 p-2.5 sm:p-3 rounded-lg border border-gray-200 dark:border-gray-600 hover:bg-white dark:hover:bg-gray-700 cursor-pointer transition-colors">
+                        <input type="radio" name="question_{{ question.id }}" value="A" class="mt-1 text-primary focus:ring-primary" required>
+                        <span class="text-sm sm:text-base text-gray-900 dark:text-white">
+                            <span class="font-medium">A)</span> {{ question.option_a }}
+                        </span>
+                    </label>
+                    
+                    <label class="flex items-start gap-2 sm:gap-3 p-2.5 sm:p-3 rounded-lg border border-gray-200 dark:border-gray-600 hover:bg-white dark:hover:bg-gray-700 cursor-pointer transition-colors">
+                        <input type="radio" name="question_{{ question.id }}" value="B" class="mt-1 text-primary focus:ring-primary" required>
+                        <span class="text-sm sm:text-base text-gray-900 dark:text-white">
+                            <span class="font-medium">B)</span> {{ question.option_b }}
+                        </span>
+                    </label>
+                    
+                    <label class="flex items-start gap-2 sm:gap-3 p-2.5 sm:p-3 rounded-lg border border-gray-200 dark:border-gray-600 hover:bg-white dark:hover:bg-gray-700 cursor-pointer transition-colors">
+                        <input type="radio" name="question_{{ question.id }}" value="C" class="mt-1 text-primary focus:ring-primary" required>
+                        <span class="text-sm sm:text-base text-gray-900 dark:text-white">
+                            <span class="font-medium">C)</span> {{ question.option_c }}
+                        </span>
+                    </label>
+                    
+                    <label class="flex items-start gap-2 sm:gap-3 p-2.5 sm:p-3 rounded-lg border border-gray-200 dark:border-gray-600 hover:bg-white dark:hover:bg-gray-700 cursor-pointer transition-colors">
+                        <input type="radio" name="question_{{ question.id }}" value="D" class="mt-1 text-primary focus:ring-primary" required>
+                        <span class="text-sm sm:text-base text-gray-900 dark:text-white">
+                            <span class="font-medium">D)</span> {{ question.option_d }}
+                        </span>
+                    </label>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <div class="flex flex-col sm:flex-row justify-center gap-3 sm:gap-4 mt-6 sm:mt-8 pt-4 sm:pt-6 border-t border-gray-200 dark:border-gray-700">
+            {% if track == 'ml' %}
+                {% if quiz.quiz_type == 'resource' %}
+                <a href="{% url 'ml_module_detail' quiz.resource.topic.id %}" class="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2.5 sm:px-6 sm:py-3 rounded-lg font-medium transition-colors text-center text-sm sm:text-base">
+                    Cancel
+                </a>
+                {% elif quiz.topic %}
+                <a href="{% url 'ml_module_detail' quiz.topic.id %}" class="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2.5 sm:px-6 sm:py-3 rounded-lg font-medium transition-colors text-center text-sm sm:text-base">
+                    Cancel
+                </a>
+                {% else %}
+                <a href="{% url 'ml_tracker' %}" class="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2.5 sm:px-6 sm:py-3 rounded-lg font-medium transition-colors text-center text-sm sm:text-base">
+                    Cancel
+                </a>
+                {% endif %}
+            {% elif track == 'development' %}
+                {% if quiz.quiz_type == 'resource' %}
+                <a href="{% url 'development_topic_detail' quiz.resource.topic.id %}" class="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2.5 sm:px-6 sm:py-3 rounded-lg font-medium transition-colors text-center text-sm sm:text-base">
+                    Cancel
+                </a>
+                {% elif quiz.topic %}
+                <a href="{% url 'development_topic_detail' quiz.topic.id %}" class="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2.5 sm:px-6 sm:py-3 rounded-lg font-medium transition-colors text-center text-sm sm:text-base">
+                    Cancel
+                </a>
+                {% else %}
+                <a href="{% url 'development_tracker' %}" class="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2.5 sm:px-6 sm:py-3 rounded-lg font-medium transition-colors text-center text-sm sm:text-base">
+                    Cancel
+                </a>
+                {% endif %}
+            {% elif track == 'leetcode' %}
+                {% if quiz.topic %}
+                <a href="{% url 'leetcode_topic_detail' quiz.topic.id %}" class="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2.5 sm:px-6 sm:py-3 rounded-lg font-medium transition-colors text-center text-sm sm:text-base">
+                    Cancel
+                </a>
+                {% else %}
+                <a href="{% url 'leetcode_tracker' %}" class="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2.5 sm:px-6 sm:py-3 rounded-lg font-medium transition-colors text-center text-sm sm:text-base">
+                    Cancel
+                </a>
+                {% endif %}
+            {% else %}
+                {% if quiz.quiz_type == 'resource' %}
+                <a href="{% url 'cse_fundamentals_topic_detail' quiz.resource.topic.id %}" class="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2.5 sm:px-6 sm:py-3 rounded-lg font-medium transition-colors text-center text-sm sm:text-base">
+                    Cancel
+                </a>
+                {% elif quiz.topic %}
+                <a href="{% url 'cse_fundamentals_topic_detail' quiz.topic.id %}" class="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2.5 sm:px-6 sm:py-3 rounded-lg font-medium transition-colors text-center text-sm sm:text-base">
+                    Cancel
+                </a>
+                {% else %}
+                <a href="{% url 'cse_fundamentals_tracker' %}" class="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2.5 sm:px-6 sm:py-3 rounded-lg font-medium transition-colors text-center text-sm sm:text-base">
+                    Cancel
+                </a>
+                {% endif %}
+            {% endif %}
+            
+            <button type="submit" class="bg-primary hover:bg-primary/90 text-white px-6 py-2.5 sm:px-8 sm:py-3 rounded-lg font-medium transition-colors flex items-center justify-center gap-2 text-sm sm:text-base">
+                <span class="material-symbols-outlined text-sm">send</span>
+                Submit Quiz
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

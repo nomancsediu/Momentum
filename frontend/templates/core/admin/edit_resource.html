@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Edit Resource{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <div class="flex justify-between items-center">
+        <div>
+            <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Edit Resource</h1>
+            <p class="text-gray-600 dark:text-gray-400 mt-2">Update resource details</p>
+        </div>
+        <a href="{% url 'admin_topic_resources' track resource.topic.id %}" class="bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded-lg">
+            Back
+        </a>
+    </div>
+</div>
+
+<div class="bg-white dark:bg-[#121829] rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-8">
+    <form method="post" class="space-y-6">
+        {% csrf_token %}
+        
+        {% if track == 'leetcode' %}
+        <div>
+            <label for="title" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                Problem Title
+            </label>
+            <input type="text" id="title" name="title" value="{{ resource.title }}" required
+                   class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent dark:bg-gray-800 dark:text-white">
+        </div>
+
+        <div>
+            <label for="difficulty" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                Difficulty
+            </label>
+            <select id="difficulty" name="difficulty" required
+                    class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent dark:bg-gray-800 dark:text-white">
+                <option value="Easy" {% if resource.difficulty == 'Easy' %}selected{% endif %}>Easy</option>
+                <option value="Medium" {% if resource.difficulty == 'Medium' %}selected{% endif %}>Medium</option>
+                <option value="Hard" {% if resource.difficulty == 'Hard' %}selected{% endif %}>Hard</option>
+            </select>
+        </div>
+
+        <div>
+            <label for="problem_url" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                Problem URL
+            </label>
+            <input type="url" id="problem_url" name="problem_url" value="{{ resource.problem_url }}"
+                   class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent dark:bg-gray-800 dark:text-white">
+        </div>
+        {% else %}
+        <div>
+            <label for="title" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                Resource Title
+            </label>
+            <input type="text" id="title" name="title" value="{{ resource.title }}" required
+                   class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent dark:bg-gray-800 dark:text-white">
+        </div>
+
+        <div>
+            <label for="resource_type" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                Resource Type
+            </label>
+            <select id="resource_type" name="resource_type" required
+                    class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent dark:bg-gray-800 dark:text-white">
+                <option value="video" {% if resource.resource_type == 'video' %}selected{% endif %}>Video</option>
+                <option value="article" {% if resource.resource_type == 'article' %}selected{% endif %}>Article</option>
+                <option value="book" {% if resource.resource_type == 'book' %}selected{% endif %}>Book</option>
+                <option value="course" {% if resource.resource_type == 'course' %}selected{% endif %}>Course</option>
+                <option value="documentation" {% if resource.resource_type == 'documentation' %}selected{% endif %}>Documentation</option>
+                <option value="tutorial" {% if resource.resource_type == 'tutorial' %}selected{% endif %}>Tutorial</option>
+            </select>
+        </div>
+
+        <div>
+            <label for="url" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                URL
+            </label>
+            <input type="url" id="url" name="url" value="{{ resource.url }}"
+                   class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent dark:bg-gray-800 dark:text-white">
+        </div>
+
+        <div>
+            <label for="description" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                Description
+            </label>
+            <textarea id="description" name="description" rows="4"
+                      class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent dark:bg-gray-800 dark:text-white">{{ resource.description }}</textarea>
+        </div>
+
+        <div>
+            <label for="order" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                Order (Optional)
+            </label>
+            <input type="number" id="order" name="order" value="{% if resource.order %}{{ resource.order }}{% else %}0{% endif %}"
+                   class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent dark:bg-gray-800 dark:text-white">
+        </div>
+        {% endif %}
+
+        <div class="flex justify-end space-x-3">
+            <a href="{% url 'admin_topic_resources' track resource.topic.id %}" 
+               class="px-6 py-2 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800">
+                Cancel
+            </a>
+            <button type="submit" 
+                    class="px-6 py-2 bg-primary hover:bg-primary/90 text-white rounded-lg">
+                Update Resource
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

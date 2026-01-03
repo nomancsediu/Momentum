@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ note.title }} - SkillFlow{% endblock %}
+{% block page_title %}{{ note.title }}{% endblock %}
+
+{% block content %}
+<div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-4 sm:mb-6 px-4 sm:px-0">
+    <div class="flex flex-wrap items-center gap-3 sm:gap-4">
+        <div class="flex items-center gap-2">
+            {% if note.is_public %}
+                <span class="material-symbols-outlined text-green-500 text-sm sm:text-base">public</span>
+                <span class="text-xs sm:text-sm text-green-400 font-medium">Public</span>
+            {% else %}
+                <span class="material-symbols-outlined text-gray-400 text-sm sm:text-base">lock</span>
+                <span class="text-xs sm:text-sm text-gray-400">Private</span>
+            {% endif %}
+        </div>
+        <span class="text-gray-600 hidden sm:inline">•</span>
+        <span class="text-xs sm:text-sm text-gray-400">{{ note.updated_at|date:"M d, Y" }}</span>
+    </div>
+    
+    <div class="flex items-center gap-2 flex-wrap">
+        <a href="{% url 'notes' %}" class="flex items-center gap-1 sm:gap-2 px-2 py-1.5 sm:px-3 sm:py-1.5 text-xs sm:text-sm text-gray-400 hover:text-white bg-[#121829] hover:bg-gray-700 rounded-lg transition-colors">
+            <span class="material-symbols-outlined text-sm">arrow_back</span>
+            <span class="hidden sm:inline">Back</span>
+        </a>
+        <a href="{% url 'edit_note' note.id %}" class="flex items-center gap-1 sm:gap-2 px-2 py-1.5 sm:px-3 sm:py-1.5 text-xs sm:text-sm text-gray-400 hover:text-white bg-[#121829] hover:bg-gray-700 rounded-lg transition-colors">
+            <span class="material-symbols-outlined text-sm">edit</span>
+            <span class="hidden sm:inline">Edit</span>
+        </a>
+        {% if note.is_public %}
+        <button onclick="copyShareLink()" class="flex items-center gap-1 sm:gap-2 px-2 py-1.5 sm:px-3 sm:py-1.5 text-xs sm:text-sm text-gray-400 hover:text-white bg-[#121829] hover:bg-gray-700 rounded-lg transition-colors">
+            <span class="material-symbols-outlined text-sm">share</span>
+            <span class="hidden sm:inline">Share</span>
+        </button>
+        {% endif %}
+        <button onclick="deleteNote({{ note.id }}, '{{ note.title|escapejs }}')" class="flex items-center gap-1 sm:gap-2 px-2 py-1.5 sm:px-3 sm:py-1.5 text-xs sm:text-sm text-gray-400 hover:text-red-400 bg-[#121829] hover:bg-gray-700 rounded-lg transition-colors">
+            <span class="material-symbols-outlined text-sm">delete</span>
+            <span class="hidden sm:inline">Delete</span>
+        </button>
+    </div>
+</div>
+
+<div class="bg-[#121829] rounded-lg border border-gray-700 p-4 sm:p-6 lg:p-8 mx-4 sm:mx-0">
+    <article>
+        <header class="mb-6 sm:mb-8 pb-4 sm:pb-6 border-b border-gray-700">
+            <h1 class="text-xl sm:text-2xl lg:text-3xl font-bold text-white mb-3 sm:mb-4">{{ note.title }}</h1>
+            <div class="flex flex-wrap items-center gap-2 sm:gap-4 text-xs sm:text-sm text-gray-400">
+                <span>By {{ note.user.first_name }} {{ note.user.last_name }}</span>
+                <span class="hidden sm:inline">•</span>
+                <span>{{ note.created_at|date:"M d, Y" }}</span>
+                {% if note.updated_at != note.created_at %}
+                <span class="hidden sm:inline">•</span>
+                <span>Updated {{ note.updated_at|date:"M d, Y" }}</span>
+                {% endif %}
+            </div>
+        </header>
+        
+        <div class="prose prose-invert max-w-none prose-sm sm:prose-base">
+            <div class="text-sm sm:text-base text-gray-300 leading-relaxed">{{ note.content|safe }}</div>
+        </div>
+    </article>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function copyShareLink() {
+    const url = window.location.origin + "{% url 'public_note' note.id %}";
+    navigator.clipboard.writeText(url).then(() => {
+        Swal.fire({
+            title: 'Link Copied!',
+            text: 'Share link has been copied to clipboard',
+            icon: 'success',
+            timer: 2000,
+            showConfirmButton: false,
+            background: '#121829',
+            color: '#f3f4f6',
+            customClass: {
+                popup: 'border border-gray-700'
+            }
+        });
+    });
+}
+
+function deleteNote(noteId, noteTitle) {
+    Swal.fire({
+        title: 'Delete Note?',
+        text: `Are you sure you want to delete "${noteTitle}"? This action cannot be undone.`,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#ef4444',
+        cancelButtonColor: '#6b7280',
+        confirmButtonText: 'Yes, delete it!',
+        cancelButtonText: 'Cancel',
+        background: '#121829',
+        color: '#f3f4f6',
+        customClass: {
+            popup: 'border border-gray-700',
+            confirmButton: 'font-semibold',
+            cancelButton: 'font-semibold'
+        }
+    }).then((result) => {
+        if (result.isConfirmed) {
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = `/notes/${noteId}/delete/`;
+            
+            const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+            const csrfInput = document.createElement('input');
+            csrfInput.type = 'hidden';
+            csrfInput.name = 'csrfmiddlewaretoken';
+            csrfInput.value = csrfToken;
+            form.appendChild(csrfInput);
+            
+            document.body.appendChild(form);
+            form.submit();
+        }
+    });
+}
+</script>
+{% endblock %}

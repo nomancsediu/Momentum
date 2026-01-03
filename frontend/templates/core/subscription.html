@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Subscription Plans - Momentum</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet"/>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,typography"></script>
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#4361ee",
+                    },
+                    fontFamily: {
+                        display: ["Inter", "sans-serif"],
+                    },
+                },
+            },
+        };
+    </script>
+    <style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .pricing-card {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+        .pricing-card .card-content {
+            flex-grow: 1;
+        }
+        .pricing-card .subscribe-btn {
+            margin-top: auto;
+        }
+    </style>
+</head>
+<body class="bg-[#0a0e1c] font-display text-gray-300 antialiased">
+    <div class="min-h-screen p-6">
+<div class="max-w-7xl mx-auto">
+    <!-- Header -->
+    <div class="text-center mb-12 relative">
+        <div class="absolute right-0 top-0">
+            <a href="{% if request.GET.from == 'register' %}/register/{% else %}/login/{% endif %}" class="inline-flex items-center gap-2 bg-gray-700 hover:bg-gray-600 text-white px-4 py-2 rounded-lg transition-colors">
+                <span class="material-symbols-outlined text-sm">arrow_back</span>
+                Back
+            </a>
+        </div>
+        <h1 class="text-4xl font-bold text-white mb-4">Choose Your Learning Path</h1>
+        <p class="text-xl text-gray-400 max-w-2xl mx-auto">
+            Unlock premium features and accelerate your learning journey with our subscription plans
+        </p>
+    </div>
+
+    <!-- Pricing Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12 items-stretch">
+        
+        <!-- CSE Fundamentals -->
+        <div class="bg-[#121829] rounded-xl border border-gray-700 p-6 hover:border-primary/50 transition-colors pricing-card">
+            <div class="card-content">
+            <div class="text-center mb-6">
+                <div class="bg-blue-500/20 p-3 rounded-xl w-fit mx-auto mb-4">
+                    <span class="material-symbols-outlined text-3xl text-blue-400">school</span>
+                </div>
+                <h3 class="text-xl font-bold text-white mb-2">CSE Fundamentals</h3>
+                <p class="text-gray-400 text-sm">Master computer science basics</p>
+            </div>
+            
+            <div class="text-center mb-6">
+                <div class="text-3xl font-bold text-white mb-1">৳1500</div>
+                <div class="text-gray-400 text-sm">Lifetime Access</div>
+            </div>
+            
+            <ul class="space-y-3 mb-6">
+                <li class="flex items-center gap-2 text-sm text-gray-300">
+                    <span class="material-symbols-outlined text-green-400 text-sm">check</span>
+                    C Programming
+                </li>
+                <li class="flex items-center gap-2 text-sm text-gray-300">
+                    <span class="material-symbols-outlined text-green-400 text-sm">check</span>
+                    C++ Programming
+                </li>
+                <li class="flex items-center gap-2 text-sm text-gray-300">
+                    <span class="material-symbols-outlined text-green-400 text-sm">check</span>
+                    Data Structures
+                </li>
+                <li class="flex items-center gap-2 text-sm text-gray-300">
+                    <span class="material-symbols-outlined text-green-400 text-sm">check</span>
+                    Algorithms
+                </li>
+            </ul>
+            
+            </div>
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="plan" value="cse_fundamentals">
+                <button type="submit" class="w-full bg-blue-500 hover:bg-blue-600 text-white font-semibold py-3 rounded-lg transition-colors subscribe-btn">
+                    Subscribe Now
+                </button>
+            </form>
+        </div>
+
+        <!-- LeetCode -->
+        <div class="bg-[#121829] rounded-xl border border-gray-700 p-6 hover:border-primary/50 transition-colors pricing-card">
+            <div class="card-content">
+            <div class="text-center mb-6">
+                <div class="bg-orange-500/20 p-3 rounded-xl w-fit mx-auto mb-4">
+                    <span class="material-symbols-outlined text-3xl text-orange-400">code</span>
+                </div>
+                <h3 class="text-xl font-bold text-white mb-2">LeetCode</h3>
+                <p class="text-gray-400 text-sm">Ace coding interviews</p>
+            </div>
+            
+            <div class="text-center mb-6">
+                <div class="text-3xl font-bold text-white mb-1">৳1000</div>
+                <div class="text-gray-400 text-sm">Lifetime Access</div>
+            </div>
+            
+            <ul class="space-y-3 mb-6">
+                <li class="flex items-center gap-2 text-sm text-gray-300">
+                    <span class="material-symbols-outlined text-green-400 text-sm">check</span>
+                    300+ Coding Problems
+                </li>
+                <li class="flex items-center gap-2 text-sm text-gray-300">
+                    <span class="material-symbols-outlined text-green-400 text-sm">check</span>
+                    Topic-wise Practice
+                </li>
+                <li class="flex items-center gap-2 text-sm text-gray-300">
+                    <span class="material-symbols-outlined text-green-400 text-sm">check</span>
+                    Interview Preparation
+                </li>
+                <li class="flex items-center gap-2 text-sm text-gray-300">
+                    <span class="material-symbols-outlined text-green-400 text-sm">check</span>
+                    Progress Tracking
+                </li>
+            </ul>
+            
+            </div>
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="plan" value="leetcode">
+                <button type="submit" class="w-full bg-orange-500 hover:bg-orange-600 text-white font-semibold py-3 rounded-lg transition-colors subscribe-btn">
+                    Subscribe Now
+                </button>
+            </form>
+        </div>
+
+        <!-- Development -->
+        <div class="bg-[#121829] rounded-xl border border-gray-700 p-6 hover:border-primary/50 transition-colors pricing-card">
+            <div class="card-content">
+            <div class="text-center mb-6">
+                <div class="bg-green-500/20 p-3 rounded-xl w-fit mx-auto mb-4">
+                    <span class="material-symbols-outlined text-3xl text-green-400">developer_mode</span>
+                </div>
+                <h3 class="text-xl font-bold text-white mb-2">Development</h3>
+                <p class="text-gray-400 text-sm">Build real-world projects</p>
+            </div>
+            
+            <div class="text-center mb-6">
+                <div class="text-3xl font-bold text-white mb-1">৳2000</div>
+                <div class="text-gray-400 text-sm">Lifetime Access</div>
+            </div>
+            
+            <ul class="space-y-3 mb-6">
+                <li class="flex items-center gap-2 text-sm text-gray-300">
+                    <span class="material-symbols-outlined text-green-400 text-sm">check</span>
+                    Full-Stack Development with Django &amp; React
+                </li>
+                <li class="flex items-center gap-2 text-sm text-gray-300">
+                    <span class="material-symbols-outlined text-green-400 text-sm">check</span>
+                    Project-based Learning
+                </li>
+                <li class="flex items-center gap-2 text-sm text-gray-300">
+                    <span class="material-symbols-outlined text-green-400 text-sm">check</span>
+                    Progress Tracking
+                </li>
+                <li class="flex items-center gap-2 text-sm text-gray-300">
+                    <span class="material-symbols-outlined text-green-400 text-sm">check</span>
+                    AI Powered Projects
+                </li>
+            </ul>
+            
+            </div>
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="plan" value="development">
+                <button type="submit" class="w-full bg-green-500 hover:bg-green-600 text-white font-semibold py-3 rounded-lg transition-colors subscribe-btn">
+                    Subscribe Now
+                </button>
+            </form>
+        </div>
+
+        <!-- Machine Learning -->
+        <div class="bg-[#121829] rounded-xl border border-gray-700 p-6 hover:border-primary/50 transition-colors pricing-card">
+            <div class="card-content">
+            <div class="text-center mb-6">
+                <div class="bg-purple-500/20 p-3 rounded-xl w-fit mx-auto mb-4">
+                    <span class="material-symbols-outlined text-3xl text-purple-400">insights</span>
+                </div>
+                <h3 class="text-xl font-bold text-white mb-2">Machine Learning</h3>
+                <p class="text-gray-400 text-sm">Master AI and ML concepts</p>
+            </div>
+            
+            <div class="text-center mb-6">
+                <div class="text-3xl font-bold text-white mb-1">৳4000</div>
+                <div class="text-gray-400 text-sm">Lifetime Access</div>
+            </div>
+            
+            <ul class="space-y-3 mb-6">
+                <li class="flex items-center gap-2 text-sm text-gray-300">
+                    <span class="material-symbols-outlined text-green-400 text-sm">check</span>
+                    ML Algorithms & Models
+                </li>
+                <li class="flex items-center gap-2 text-sm text-gray-300">
+                    <span class="material-symbols-outlined text-green-400 text-sm">check</span>
+                    Deep Learning
+                </li>
+                <li class="flex items-center gap-2 text-sm text-gray-300">
+                    <span class="material-symbols-outlined text-green-400 text-sm">check</span>
+                    Hands-on Projects
+                </li>
+                <li class="flex items-center gap-2 text-sm text-gray-300">
+                    <span class="material-symbols-outlined text-green-400 text-sm">check</span>
+                    Industry Case Studies
+                </li>
+            </ul>
+            
+            </div>
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="plan" value="machine_learning">
+                <button type="submit" class="w-full bg-purple-500 hover:bg-purple-600 text-white font-semibold py-3 rounded-lg transition-colors subscribe-btn">
+                    Subscribe Now
+                </button>
+            </form>
+        </div>
+    </div>
+
+
+</div>
+    </div>
+</body>
+</html>

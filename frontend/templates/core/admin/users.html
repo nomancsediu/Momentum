@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+
+{% block page_title %}User Management{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <div class="flex justify-between items-center">
+        <div>
+            <h1 class="text-3xl font-bold text-gray-900 dark:text-white">User Management</h1>
+            <p class="text-gray-600 dark:text-gray-400 mt-2">Manage user accounts and permissions</p>
+        </div>
+        <a href="{% url 'admin_dashboard' %}" class="bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded-lg">
+            Back to Dashboard
+        </a>
+    </div>
+</div>
+
+<div class="bg-white dark:bg-[#121829] rounded-xl shadow-lg border border-gray-200 dark:border-gray-700">
+    <div class="overflow-x-auto">
+        <table class="w-full">
+            <thead class="bg-gray-50 dark:bg-gray-800">
+                <tr>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">User</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Status</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Access</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Actions</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+                {% for user in users %}
+                <tr>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="flex items-center">
+                            <div class="flex-shrink-0 h-10 w-10">
+                                <div class="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center">
+                                    <span class="text-primary font-medium">{{ user.first_name|first|default:user.username|first }}</span>
+                                </div>
+                            </div>
+                            <div class="ml-4">
+                                <div class="text-sm font-medium text-gray-900 dark:text-white">
+                                    {{ user.get_full_name|default:user.username }}
+                                </div>
+                                <div class="text-sm text-gray-500 dark:text-gray-400">{{ user.email }}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="flex flex-col space-y-1">
+                            {% if user.userprofile.is_approved %}
+                            <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">Approved</span>
+                            {% else %}
+                            <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-yellow-100 text-yellow-800">Pending</span>
+                            {% endif %}
+                            {% if user.is_superuser %}
+                            <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-purple-100 text-purple-800">Admin</span>
+                            {% endif %}
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="flex flex-wrap gap-1">
+                            {% if user.userprofile.can_access_cse_fundamentals %}
+                            <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-blue-100 text-blue-800">CSE</span>
+                            {% endif %}
+                            {% if user.userprofile.can_access_ml %}
+                            <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">ML</span>
+                            {% endif %}
+                            {% if user.userprofile.can_access_development %}
+                            <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-purple-100 text-purple-800">Dev</span>
+                            {% endif %}
+                            {% if user.userprofile.can_access_leetcode %}
+                            <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-orange-100 text-orange-800">LC</span>
+                            {% endif %}
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                        <div class="flex space-x-2">
+                            <button onclick="toggleAccess({{ user.id }}, 'approval')" 
+                                    class="text-{% if user.userprofile.is_approved %}red{% else %}green{% endif %}-600 hover:text-{% if user.userprofile.is_approved %}red{% else %}green{% endif %}-900">
+                                {% if user.userprofile.is_approved %}Revoke{% else %}Approve{% endif %}
+                            </button>
+                            <button onclick="toggleAccess({{ user.id }}, 'cse')" 
+                                    class="text-blue-600 hover:text-blue-900">CSE</button>
+                            <button onclick="toggleAccess({{ user.id }}, 'ml')" 
+                                    class="text-green-600 hover:text-green-900">ML</button>
+                            <button onclick="toggleAccess({{ user.id }}, 'development')" 
+                                    class="text-purple-600 hover:text-purple-900">Dev</button>
+                            <button onclick="toggleAccess({{ user.id }}, 'leetcode')" 
+                                    class="text-orange-600 hover:text-orange-900">LC</button>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% csrf_token %}
+<script>
+function toggleAccess(userId, track) {
+    const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+    
+    fetch(`/admin-panel/users/${userId}/toggle/${track}/`, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': csrfToken,
+            'Content-Type': 'application/json',
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === 'success') {
+            location.reload();
+        } else {
+            alert('Error updating user access');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Error updating user access');
+    });
+}
+</script>
+{% endblock %}

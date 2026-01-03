@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+
+{% block page_title %}My Certificates{% endblock %}
+
+{% block content %}
+<div class="bg-white dark:bg-[#121829] rounded-xl shadow-lg border border-gray-200 dark:border-gray-700">
+    <div class="p-8 border-b border-gray-100 dark:border-gray-700">
+        <div class="flex items-center gap-4">
+            <div class="p-3 bg-yellow-500/10 rounded-xl">
+                <span class="material-symbols-outlined text-2xl text-yellow-500">workspace_premium</span>
+            </div>
+            <div>
+                <h1 class="text-3xl font-bold text-gray-900 dark:text-white">My Certificates</h1>
+                <p class="text-gray-600 dark:text-gray-400 mt-1">View and download your earned certificates</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="p-8">
+        {% if certificates %}
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {% for item in certificates %}
+                <div class="bg-gradient-to-br from-yellow-50 to-orange-50 dark:from-yellow-900/20 dark:to-orange-900/20 border border-yellow-200 dark:border-yellow-800 rounded-xl p-6">
+                    <div class="flex items-center gap-3 mb-4">
+                        <span class="material-symbols-outlined text-2xl text-yellow-600">military_tech</span>
+                        <div>
+                            <h3 class="font-bold text-gray-900 dark:text-white">
+                                {% if item.cert.topic %}{{ item.cert.topic.name }}{% else %}{{ item.track_name }} Master Certificate{% endif %}
+                            </h3>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">{{ item.cert.issued_at|date:"M d, Y" }}</p>
+                            <span class="inline-block px-2 py-1 text-xs font-medium bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 rounded-full mt-1">
+                                {{ item.track_name }}
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <p class="text-sm text-gray-700 dark:text-gray-300">Certificate ID: <span class="font-mono">{{ item.cert.certificate_id }}</span></p>
+                    </div>
+                    
+                    <div class="flex gap-2">
+                        {% if item.track == 'cse' %}
+                        <a href="{% url 'view_certificate' item.cert.certificate_id %}" class="flex-1 bg-yellow-600 hover:bg-yellow-700 text-white px-3 py-2 rounded-lg text-sm font-medium transition-colors text-center">
+                            View
+                        </a>
+                        <a href="{% url 'view_certificate' item.cert.certificate_id %}?pdf=1" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-lg text-sm font-medium transition-colors text-center flex items-center justify-center gap-1">
+                            <span class="material-symbols-outlined text-sm">download</span>
+                            PDF
+                        </a>
+                        {% else %}
+                        <a href="{% url 'view_certificate_generic' item.track item.cert.certificate_id %}" class="flex-1 bg-yellow-600 hover:bg-yellow-700 text-white px-3 py-2 rounded-lg text-sm font-medium transition-colors text-center">
+                            View
+                        </a>
+                        <a href="{% url 'view_certificate_generic' item.track item.cert.certificate_id %}?pdf=1" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-lg text-sm font-medium transition-colors text-center flex items-center justify-center gap-1">
+                            <span class="material-symbols-outlined text-sm">download</span>
+                            PDF
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="text-center py-16">
+                <div class="bg-gray-100 dark:bg-gray-800 rounded-full w-20 h-20 flex items-center justify-center mx-auto mb-4">
+                    <span class="material-symbols-outlined text-4xl text-gray-400 dark:text-gray-600">workspace_premium</span>
+                </div>
+                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">No Certificates Yet</h3>
+                <p class="text-gray-500 dark:text-gray-400">Complete quizzes to earn your first certificate!</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

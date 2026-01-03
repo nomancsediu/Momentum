@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Edit Topic{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <div class="flex justify-between items-center">
+        <div>
+            <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Edit Topic</h1>
+            <p class="text-gray-600 dark:text-gray-400 mt-2">Update topic details</p>
+        </div>
+        <a href="{% url 'admin_track_topics' track %}" class="bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded-lg">
+            Back
+        </a>
+    </div>
+</div>
+
+<div class="bg-white dark:bg-[#121829] rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-8">
+    <form method="post" class="space-y-6">
+        {% csrf_token %}
+        
+        <div>
+            <label for="name" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                Topic Name
+            </label>
+            <input type="text" id="name" name="name" value="{{ topic.name }}" required
+                   class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent dark:bg-gray-800 dark:text-white">
+        </div>
+
+        <div>
+            <label for="description" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                Description
+            </label>
+            <textarea id="description" name="description" rows="4"
+                      class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent dark:bg-gray-800 dark:text-white">{{ topic.description }}</textarea>
+        </div>
+
+        <div>
+            <label for="order" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                Order (Optional)
+            </label>
+            <input type="number" id="order" name="order" value="{% if topic.order %}{{ topic.order }}{% else %}0{% endif %}"
+                   class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent dark:bg-gray-800 dark:text-white">
+        </div>
+
+        <div class="flex justify-end space-x-3">
+            <a href="{% url 'admin_track_topics' track %}" 
+               class="px-6 py-2 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800">
+                Cancel
+            </a>
+            <button type="submit" 
+                    class="px-6 py-2 bg-primary hover:bg-primary/90 text-white rounded-lg">
+                Update Topic
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

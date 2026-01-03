@@ -1,0 +1,243 @@
+{% extends 'base.html' %}
+
+{% block title %}Notes - Momentum{% endblock %}
+{% block page_title %}Notes{% endblock %}
+
+{% block content %}
+<input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+<div class="flex items-center justify-between mb-4 sm:mb-6">
+    <h2 class="text-lg sm:text-xl font-semibold text-gray-900 dark:text-white">Your Notes</h2>
+    <a href="{% url 'create_note' %}" class="inline-flex items-center gap-1 sm:gap-2 bg-primary text-white font-semibold py-2 px-3 sm:px-4 rounded-lg hover:bg-blue-600 transition-colors text-sm sm:text-base">
+        <span class="material-symbols-outlined text-sm">add</span>
+        <span class="hidden sm:inline">Create Note</span>
+        <span class="sm:hidden">New</span>
+    </a>
+</div>
+
+<!-- Search & Filter Bar -->
+<div class="bg-white dark:bg-[#121829] rounded-lg p-3 sm:p-4 mb-4 sm:mb-6 border border-gray-200 dark:border-gray-700">
+    <div class="flex flex-col gap-3">
+        <div class="w-full">
+            <input type="text" id="searchInput" placeholder="Search notes..." 
+                   class="w-full px-3 py-2 sm:px-4 sm:py-2 text-sm sm:text-base bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-900 dark:text-white placeholder-gray-500 focus:ring-2 focus:ring-primary focus:border-transparent">
+        </div>
+        <div class="flex gap-2">
+            <select id="categoryFilter" class="flex-1 px-2 py-2 sm:px-4 sm:py-2 text-xs sm:text-sm bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-900 dark:text-white focus:ring-2 focus:ring-primary">
+                <option value="all">All Categories</option>
+                <option value="ml">ML</option>
+                <option value="leetcode">LeetCode</option>
+                <option value="development">Dev</option>
+                <option value="general">General</option>
+                <option value="ideas">Ideas</option>
+                <option value="tutorial">Tutorial</option>
+            </select>
+            <select id="visibilityFilter" class="flex-1 px-2 py-2 sm:px-4 sm:py-2 text-xs sm:text-sm bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-900 dark:text-white focus:ring-2 focus:ring-primary">
+                <option value="all">All Notes</option>
+                <option value="public">Public</option>
+                <option value="private">Private</option>
+            </select>
+            <button onclick="clearFilters()" class="px-3 py-2 sm:px-4 sm:py-2 bg-gray-500 hover:bg-gray-600 text-white rounded-lg transition-colors">
+                <span class="material-symbols-outlined text-sm">clear</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+{% if notes %}
+<div id="notesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+    {% for note in notes %}
+    <div class="note-card group bg-gradient-to-br from-[#121829] to-[#0f1419] rounded-xl border border-gray-700/50 hover:border-primary/30 p-4 sm:p-6 hover:shadow-2xl hover:shadow-primary/10 transition-all duration-300 relative overflow-hidden" 
+         data-title="{{ note.title|lower }}" 
+         data-content="{{ note.content|lower|striptags }}" 
+         data-category="{{ note.category }}" 
+         data-visibility="{% if note.is_public %}public{% else %}private{% endif %}">
+        <!-- Gradient overlay -->
+        <div class="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+        
+        <a href="{% url 'note_detail' note.id %}" class="block relative z-10">
+            <div class="flex items-start justify-between mb-4">
+                <div class="flex-1 pr-4">
+                    <h3 class="font-bold text-base sm:text-lg text-white mb-2 line-clamp-2">{{ note.title }}</h3>
+                    <div class="flex items-center gap-2 mb-3">
+                        {% if note.is_public %}
+                            <span class="material-symbols-outlined text-green-400 text-sm">public</span>
+                            <span class="text-xs text-green-400 font-medium">Public</span>
+                        {% else %}
+                            <span class="material-symbols-outlined text-gray-500 text-sm">lock</span>
+                            <span class="text-xs text-gray-500">Private</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+
+            
+            <div class="flex items-center justify-between">
+                <p class="text-xs text-gray-500">{{ note.updated_at|date:"M d, Y" }}</p>
+                <div class="flex items-center gap-1 text-xs text-gray-500">
+                    <span class="material-symbols-outlined text-sm">schedule</span>
+                    <span>{{ note.updated_at|timesince }} ago</span>
+                </div>
+            </div>
+        </a>
+        
+        <!-- Action buttons -->
+        <div class="absolute top-3 right-3 sm:top-4 sm:right-4 flex gap-2 opacity-100 sm:opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-20">
+            <button onclick="deleteNote({{ note.id }}, '{{ note.title|escapejs }}')" class="p-1.5 sm:p-2 bg-red-500/20 hover:bg-red-500/30 text-red-400 hover:text-red-300 rounded-lg transition-colors">
+                <span class="material-symbols-outlined text-sm">delete</span>
+            </button>
+        </div>
+        
+        <!-- Bottom accent line -->
+        <div class="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-primary/50 to-blue-500/50 transform scale-x-0 group-hover:scale-x-100 transition-transform duration-300"></div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="text-center py-12">
+    <div class="bg-[#121829] dark:bg-[#121829] rounded-full w-20 h-20 flex items-center justify-center mx-auto mb-6">
+        <span class="material-symbols-outlined text-4xl text-gray-400">description</span>
+    </div>
+    <h2 class="text-2xl font-bold text-gray-100 dark:text-white mb-4">Welcome to Your Notes</h2>
+    <p class="text-gray-400 dark:text-gray-400 text-lg mb-8 max-w-md mx-auto">Create, organize, and share your thoughts. Start by creating your first note.</p>
+    <a href="{% url 'create_note' %}" class="inline-flex items-center gap-2 bg-primary text-white font-semibold py-3 px-6 rounded-lg hover:bg-blue-600 transition-colors">
+        <span class="material-symbols-outlined text-sm">add</span>
+        Create Your First Note
+    </a>
+</div>
+
+{% include 'core/pagination.html' %}
+
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const searchInput = document.getElementById('searchInput');
+const categoryFilter = document.getElementById('categoryFilter');
+const visibilityFilter = document.getElementById('visibilityFilter');
+const noteCards = document.querySelectorAll('.note-card');
+
+function filterNotes() {
+    const searchTerm = searchInput.value.toLowerCase();
+    const categoryValue = categoryFilter.value;
+    const visibilityValue = visibilityFilter.value;
+    
+    noteCards.forEach(card => {
+        const title = card.dataset.title;
+        const content = card.dataset.content;
+        const category = card.dataset.category;
+        const visibility = card.dataset.visibility;
+        
+        const matchesSearch = title.includes(searchTerm) || content.includes(searchTerm);
+        const matchesCategory = categoryValue === 'all' || category === categoryValue;
+        const matchesVisibility = visibilityValue === 'all' || visibility === visibilityValue;
+        
+        if (matchesSearch && matchesCategory && matchesVisibility) {
+            card.style.display = 'block';
+            card.style.animation = 'fadeIn 0.3s ease-in';
+        } else {
+            card.style.display = 'none';
+        }
+    });
+    
+    // Show no results message
+    const visibleCards = Array.from(noteCards).filter(card => card.style.display !== 'none');
+    const grid = document.getElementById('notesGrid');
+    
+    let noResultsMsg = document.getElementById('noResults');
+    if (visibleCards.length === 0) {
+        if (!noResultsMsg) {
+            noResultsMsg = document.createElement('div');
+            noResultsMsg.id = 'noResults';
+            noResultsMsg.className = 'col-span-full text-center py-16';
+            noResultsMsg.innerHTML = `
+                <div class="bg-gray-100 dark:bg-gray-800 rounded-full w-20 h-20 flex items-center justify-center mx-auto mb-4">
+                    <span class="material-symbols-outlined text-4xl text-gray-400">search_off</span>
+                </div>
+                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">No Notes Found</h3>
+                <p class="text-gray-500 dark:text-gray-400">Try adjusting your search or filter criteria.</p>
+            `;
+            grid.appendChild(noResultsMsg);
+        }
+    } else if (noResultsMsg) {
+        noResultsMsg.remove();
+    }
+}
+
+function clearFilters() {
+    searchInput.value = '';
+    categoryFilter.value = 'all';
+    visibilityFilter.value = 'all';
+    filterNotes();
+}
+
+if (searchInput) {
+    searchInput.addEventListener('input', filterNotes);
+    categoryFilter.addEventListener('change', filterNotes);
+    visibilityFilter.addEventListener('change', filterNotes);
+}
+
+// Add CSS animation
+const style = document.createElement('style');
+style.textContent = `
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+`;
+document.head.appendChild(style);
+
+function deleteNote(noteId, noteTitle) {
+    Swal.fire({
+        title: 'Delete Note?',
+        text: `Are you sure you want to delete "${noteTitle}"? This action cannot be undone.`,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#ef4444',
+        cancelButtonColor: '#6b7280',
+        confirmButtonText: 'Yes, delete it!',
+        cancelButtonText: 'Cancel',
+        background: '#121829',
+        color: '#f3f4f6',
+        customClass: {
+            popup: 'border border-gray-700',
+            confirmButton: 'font-semibold',
+            cancelButton: 'font-semibold'
+        }
+    }).then((result) => {
+        if (result.isConfirmed) {
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = `/notes/${noteId}/delete/`;
+            
+            const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+            const csrfInput = document.createElement('input');
+            csrfInput.type = 'hidden';
+            csrfInput.name = 'csrfmiddlewaretoken';
+            csrfInput.value = csrfToken;
+            form.appendChild(csrfInput);
+            
+            document.body.appendChild(form);
+            
+            // Show success message after deletion
+            form.addEventListener('submit', function() {
+                setTimeout(() => {
+                    Swal.fire({
+                        title: 'Deleted!',
+                        text: 'Note has been deleted successfully.',
+                        icon: 'success',
+                        timer: 2000,
+                        showConfirmButton: false,
+                        background: '#121829',
+                        color: '#f3f4f6'
+                    });
+                }, 100);
+            });
+            
+            form.submit();
+        }
+    });
+}
+</script>
+{% endblock %}

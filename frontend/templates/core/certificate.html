@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Certificate - {{ certificate.certificate_id }}</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@400;500;600&display=swap');
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .certificate {
+            background: white;
+            width: 800px;
+            padding: 60px;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .certificate::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 8px;
+            background: linear-gradient(90deg, #4361ee, #7209b7, #f72585);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: #ef4444;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .company-name {
+            font-size: 28px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #4361ee, #7209b7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .certificate-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 48px;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 18px;
+            color: #666;
+            margin-bottom: 40px;
+        }
+        
+        .recipient-section {
+            text-align: center;
+            margin: 40px 0;
+        }
+        
+        .recipient-name {
+            font-family: 'Playfair Display', serif;
+            font-size: 36px;
+            font-weight: 700;
+            color: #4361ee;
+            margin: 20px 0;
+            padding: 0 20px;
+            border-bottom: 2px solid #4361ee;
+            display: inline-block;
+        }
+        
+        .course-name {
+            font-size: 24px;
+            font-weight: 600;
+            color: #1a1a1a;
+            margin: 30px 0;
+        }
+        
+        .footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 50px;
+            padding-top: 30px;
+            border-top: 1px solid #e5e5e5;
+        }
+        
+        .date-section, .certificate-id {
+            text-align: center;
+        }
+        
+        .date-label, .id-label {
+            font-size: 12px;
+            color: #999;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+        
+        .date-value, .id-value {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .signature {
+            text-align: center;
+        }
+        
+        .signature-line {
+            width: 200px;
+            height: 1px;
+            background: #333;
+            margin: 0 auto 10px;
+        }
+        
+        .signature-text {
+            font-size: 14px;
+            color: #666;
+        }
+        
+        @media print {
+            body { background: white; }
+            .certificate { box-shadow: none; }
+        }
+    </style>
+</head>
+<body>
+    <div style="position: fixed; top: 20px; right: 20px; z-index: 1000;">
+        <a href="?pdf=1" style="background: #4361ee; color: white; padding: 10px 20px; border-radius: 8px; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 12px rgba(67, 97, 238, 0.3);">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z"/>
+            </svg>
+            Download PDF
+        </a>
+    </div>
+    <div class="certificate">
+        <div class="header">
+            <div class="logo">
+                <div class="logo-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="white">
+                        <circle cx="12" cy="12" r="10" stroke="white" stroke-width="2" fill="none"/>
+                        <circle cx="12" cy="12" r="6" stroke="white" stroke-width="2" fill="none"/>
+                        <circle cx="12" cy="12" r="2" fill="white"/>
+                    </svg>
+                </div>
+                <span class="company-name">Momentum</span>
+            </div>
+            <h1 class="certificate-title">Certificate of Achievement</h1>
+            <p class="subtitle">This is to certify that</p>
+        </div>
+        
+        <div class="recipient-section">
+            <div class="recipient-name">{{ certificate.user.get_full_name|default:certificate.user.username }}</div>
+            <p style="font-size: 18px; color: #666; margin: 20px 0;">has successfully completed the course</p>
+            <div class="course-name">
+                {% if track == 'ml' %}
+                    {% if certificate.topic %}Machine Learning: {{ certificate.topic.name }}{% else %}Machine Learning Master Program{% endif %}
+                {% elif track == 'development' %}
+                    {% if certificate.topic %}Development: {{ certificate.topic.name }}{% else %}Development Master Program{% endif %}
+                {% elif track == 'leetcode' %}
+                    {% if certificate.topic %}LeetCode: {{ certificate.topic.name }}{% else %}LeetCode Master Program{% endif %}
+                {% else %}
+                    {% if certificate.topic %}CSE Fundamentals: {{ certificate.topic.name }}{% else %}CSE Fundamentals Master Program{% endif %}
+                {% endif %}
+            </div>
+            <p style="font-size: 16px; color: #666;">and demonstrated proficiency in the subject matter</p>
+        </div>
+        
+        <div class="footer">
+            <div class="date-section">
+                <div class="date-label">Date Issued</div>
+                <div class="date-value">{{ certificate.issued_at|date:"F d, Y" }}</div>
+            </div>
+            
+            <div class="signature">
+                <div style="font-family: 'Brush Script MT', cursive; font-size: 24px; color: #4361ee; margin-bottom: 5px;">Abdullah Al Noman</div>
+                <div class="signature-line"></div>
+                <div class="signature-text">Chief Executive Officer</div>
+            </div>
+            
+            <div class="certificate-id">
+                <div class="id-label">Certificate ID</div>
+                <div class="id-value">{{ certificate.certificate_id }}</div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

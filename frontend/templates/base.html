@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"/>
+    <meta name="mobile-web-app-capable" content="yes"/>
+    <meta name="apple-mobile-web-app-capable" content="yes"/>
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+    <title>Momentum</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Ccircle cx='12' cy='12' r='10' stroke='white' stroke-width='2' fill='%23ef4444'/%3E%3Ccircle cx='12' cy='12' r='6' stroke='white' stroke-width='2' fill='none'/%3E%3Ccircle cx='12' cy='12' r='2' fill='white'/%3E%3C/svg%3E">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet"/>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,typography"></script>
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#4361ee",
+                        "background-light": "#f8f9fa",
+                        "background-dark": "#0a0e1c",
+                    },
+                    fontFamily: {
+                        display: ["Inter", "sans-serif"],
+                    },
+                    borderRadius: {
+                        DEFAULT: "0.5rem",
+                    },
+                },
+            },
+        };
+    </script>
+    <style type="text/tailwindcss">
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+    </style>
+</head>
+<body class="bg-[#0a0e1c] dark:bg-[#0a0e1c] font-display text-gray-300 dark:text-gray-300 antialiased">
+    {% if user.is_authenticated %}
+    <div class="flex h-screen overflow-hidden">
+        <!-- Mobile Menu Button -->
+        <button id="mobile-menu-btn" class="lg:hidden fixed top-4 left-4 z-50 bg-[#121829] p-2.5 rounded-lg border border-blue-800 shadow-lg hover:bg-[#1a2235] transition-colors">
+            <span class="material-symbols-outlined text-white text-xl">menu</span>
+        </button>
+        
+        <!-- Sidebar -->
+        <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-50 w-64 bg-[#121829] dark:bg-[#121829] flex flex-col p-4 border-r border-blue-800 dark:border-blue-800 transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out shadow-2xl lg:shadow-none">
+            <!-- Close button for mobile -->
+            <button id="mobile-menu-close" class="lg:hidden absolute top-4 right-4 text-gray-400 hover:text-white transition-colors">
+                <span class="material-symbols-outlined">close</span>
+            </button>
+            
+            <div class="flex items-center gap-3 px-2 pb-6">
+                <div class="bg-red-500 p-2 rounded-lg">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="12" cy="12" r="10" stroke="white" strokeWidth="2" fill="none"/>
+                        <circle cx="12" cy="12" r="6" stroke="white" strokeWidth="2" fill="none"/>
+                        <circle cx="12" cy="12" r="2" fill="white"/>
+                    </svg>
+                </div>
+                <span class="text-xl font-bold bg-gradient-to-r from-blue-300 via-blue-400 to-indigo-400 bg-clip-text text-transparent drop-shadow-lg tracking-wide">Momentum</span>
+            </div>
+            <nav class="flex-grow">
+                <ul class="space-y-2">
+                    <li>
+                        <a class="flex items-center gap-3 px-4 py-2 rounded hover:bg-blue-700/50 dark:hover:bg-blue-700/50 {% if request.resolver_match.url_name == 'dashboard' %}text-white bg-primary font-semibold{% endif %}" href="{% url 'dashboard' %}">
+                            <span class="material-symbols-outlined">dashboard</span>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    {% if user.userprofile.can_access_leetcode %}
+                    <li>
+                        <a class="flex items-center gap-3 px-4 py-2 rounded hover:bg-blue-700/50 dark:hover:bg-blue-700/50 {% if request.resolver_match.url_name == 'leetcode_tracker' %}text-white bg-primary font-semibold{% endif %}" href="{% url 'leetcode_tracker' %}">
+                            <span class="material-symbols-outlined">code</span>
+                            <span>LeetCode</span>
+                        </a>
+                    </li>
+                    {% endif %}
+                    {% if user.userprofile.can_access_development %}
+                    <li>
+                        <a class="flex items-center gap-3 px-4 py-2 rounded hover:bg-blue-700/50 dark:hover:bg-blue-700/50 {% if request.resolver_match.url_name == 'development_tracker' %}text-white bg-primary font-semibold{% endif %}" href="{% url 'development_tracker' %}">
+                            <span class="material-symbols-outlined">developer_mode</span>
+                            <span>Development</span>
+                        </a>
+                    </li>
+                    {% endif %}
+                    {% if user.userprofile.can_access_ml %}
+                    <li>
+                        <a class="flex items-center gap-3 px-4 py-2 rounded hover:bg-blue-700/50 dark:hover:bg-blue-700/50 {% if request.resolver_match.url_name == 'ml_tracker' %}text-white bg-primary font-semibold{% endif %}" href="{% url 'ml_tracker' %}">
+                            <span class="material-symbols-outlined">insights</span>
+                            <span>Machine Learning</span>
+                        </a>
+                    </li>
+                    {% endif %}
+                    {% if user.userprofile.can_access_ml or user.userprofile.can_access_leetcode or user.userprofile.can_access_development %}
+                    <li>
+                        <a class="flex items-center gap-3 px-4 py-2 rounded hover:bg-blue-700/50 dark:hover:bg-blue-700/50 {% if 'goals' in request.resolver_match.url_name %}text-white bg-primary font-semibold{% endif %}" href="{% url 'goals' %}">
+                            <span class="material-symbols-outlined">flag</span>
+                            <span>Goals</span>
+                        </a>
+                    </li>
+                    {% endif %}
+                    {% if user.is_superuser %}
+                    <li>
+                        <a class="flex items-center gap-3 px-4 py-2 rounded hover:bg-blue-700/50 dark:hover:bg-blue-700/50 {% if 'admin' in request.resolver_match.url_name %}text-white bg-primary font-semibold{% endif %}" href="{% url 'admin_dashboard' %}">
+                            <span class="material-symbols-outlined">admin_panel_settings</span>
+                            <span>Admin Dashboard</span>
+                        </a>
+                    </li>
+                    {% endif %}
+                    {% if user.userprofile.can_access_notes %}
+                    <li>
+                        <a class="flex items-center gap-3 px-4 py-2 rounded hover:bg-blue-700/50 dark:hover:bg-blue-700/50 {% if 'notes' in request.resolver_match.url_name %}text-white bg-primary font-semibold{% endif %}" href="{% url 'notes' %}">
+                            <span class="material-symbols-outlined">edit_note</span>
+                            <span>Notes</span>
+                        </a>
+                    </li>
+                    {% endif %}
+                    <li>
+                        <a class="flex items-center gap-3 px-4 py-2 rounded hover:bg-blue-700/50 dark:hover:bg-blue-700/50 {% if request.resolver_match.url_name == 'ai_assistant' %}text-white bg-primary font-semibold{% endif %}" href="{% url 'ai_assistant' %}">
+                            <span class="material-symbols-outlined">smart_toy</span>
+                            <span>AI Assistant</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+            <div class="mt-auto pt-4 border-t border-gray-700">
+                <p class="text-xs text-gray-500 text-center">Developed by</p>
+                <a href="https://nomancse.netlify.app" target="_blank" class="flex items-center justify-center gap-2 text-sm text-blue-400 font-medium hover:text-blue-300 transition-colors">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/>
+                    </svg>
+                    <span>Abdullah Al Noman</span>
+                </a>
+            </div>
+        </aside>
+        <!-- Overlay for mobile -->
+        <div id="sidebar-overlay" class="fixed inset-0 bg-black/50 z-40 lg:hidden hidden"></div>
+        
+        <div class="flex-1 flex flex-col w-full lg:w-auto">
+            <header class="flex items-center justify-between p-4 lg:p-6 pl-16 lg:pl-6 border-b border-blue-800 dark:border-blue-800 bg-[#121829]/80 dark:bg-[#121829]/80 backdrop-blur-sm">
+                <h1 class="text-lg sm:text-xl lg:text-2xl font-bold text-gray-900 dark:text-white">{% block page_title %}Momentum{% endblock %}</h1>
+                <div class="flex items-center gap-2 sm:gap-4 lg:gap-6">
+                    <div class="text-center hidden sm:block">
+                        <div id="current-time" class="text-sm lg:text-lg font-semibold text-white"></div>
+                        <div id="current-date" class="text-xs text-gray-400">BDT</div>
+                    </div>
+                    <div class="flex items-center gap-2 sm:gap-3">
+                            <a href="{% url 'profile' %}" class="hover:bg-gray-700/30 rounded-lg p-1 transition-colors">
+                                <img alt="{{ user.username }}'s profile picture" class="w-8 h-8 sm:w-10 sm:h-10 rounded-full border-2 border-primary object-cover" src="{% if user.userprofile.avatar %}{{ user.userprofile.avatar.url }}{% else %}https://lh3.googleusercontent.com/aida-public/AB6AXuDN9ZHAZK0K5w3T16FzE2KH3STELm7RReDme3aUGUTzHY4vCuvmKH8CuKT-stnN1lVVlz294MzMslycZFkNId9KBibadWXDJLP2ZUUekj7CD854xUXv-4SgSeW71ab7XX3ek4QTAQAKewJ1dRIQFFRy0S6RVxGgm8V_vp7ZcZRwkAAnN_v11oyYWnQ-6zwHv3D2Q3mI7zePhV-C9PR7fTzelziXxUZf65bJbADIOdhTC9u4bPT7bQ_u20LJkWhvNCrnxwFvjyveYg{% endif %}"/>
+                            </a>
+                            <a href="{% url 'logout' %}" class="flex items-center gap-1 sm:gap-2 bg-red-500/20 hover:bg-red-500/30 text-red-400 hover:text-red-300 px-2 sm:px-3 py-2 rounded-lg transition-colors">
+                                <span class="material-symbols-outlined text-sm">logout</span>
+                                <span class="text-xs sm:text-sm font-medium hidden sm:inline">Logout</span>
+                            </a>
+                        </div>
+                    </div>
+            </header>
+            <main class="flex-1 p-3 sm:p-4 lg:p-6 overflow-y-auto bg-[#0a0e1c] dark:bg-[#0a0e1c] safe-area-inset">
+                {% block content %}{% endblock %}
+            </main>
+
+        </div>
+    </div>
+    {% else %}
+        {% block auth_content %}{% endblock %}
+    {% endif %}
+    
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        function togglePassword(inputId, button) {
+            const input = document.getElementById(inputId);
+            const svg = button.querySelector('svg');
+            
+            if (input.type === 'password') {
+                input.type = 'text';
+                svg.innerHTML = `
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.878 9.878L3 3m6.878 6.878L21 21" />
+                `;
+            } else {
+                input.type = 'password';
+                svg.innerHTML = `
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                `;
+            }
+        }
+        
+        // Update current time every second
+        function updateTime() {
+            const now = new Date();
+            
+            const timeOptions = {
+                timeZone: 'Asia/Dhaka',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: true
+            };
+            
+            const dateOptions = {
+                timeZone: 'Asia/Dhaka',
+                weekday: 'short',
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric'
+            };
+            
+            const timeString = now.toLocaleTimeString('en-US', timeOptions);
+            const dateString = now.toLocaleDateString('en-US', dateOptions);
+            
+            document.getElementById('current-time').textContent = timeString;
+            document.getElementById('current-date').textContent = dateString + ' BDT';
+        }
+        
+        // Update time immediately and then every second
+        if (document.getElementById('current-time')) {
+            updateTime();
+            setInterval(updateTime, 1000);
+        }
+        
+        // Mobile menu toggle
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenuClose = document.getElementById('mobile-menu-close');
+        const sidebar = document.getElementById('sidebar');
+        const sidebarOverlay = document.getElementById('sidebar-overlay');
+        
+        function closeSidebar() {
+            sidebar.classList.add('-translate-x-full');
+            sidebarOverlay.classList.add('hidden');
+        }
+        
+        function openSidebar() {
+            sidebar.classList.remove('-translate-x-full');
+            sidebarOverlay.classList.remove('hidden');
+        }
+        
+        if (mobileMenuBtn && sidebar && sidebarOverlay) {
+            mobileMenuBtn.addEventListener('click', openSidebar);
+            
+            if (mobileMenuClose) {
+                mobileMenuClose.addEventListener('click', closeSidebar);
+            }
+            
+            sidebarOverlay.addEventListener('click', closeSidebar);
+            
+            // Close sidebar when clicking a link on mobile
+            const sidebarLinks = sidebar.querySelectorAll('a');
+            sidebarLinks.forEach(link => {
+                link.addEventListener('click', () => {
+                    if (window.innerWidth < 1024) {
+                        closeSidebar();
+                    }
+                });
+            });
+        }
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

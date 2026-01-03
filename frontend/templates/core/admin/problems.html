@@ -1,0 +1,166 @@
+{% extends 'admin_base.html' %}
+
+{% block content %}
+<div class="p-8">
+    <div class="flex justify-between items-center mb-8">
+        <h1 class="text-3xl font-bold">Manage LeetCode Problems</h1>
+        <button onclick="openModal('addModal')" class="bg-primary hover:bg-blue-600 text-white px-6 py-2 rounded-lg">
+            + Add Problem
+        </button>
+    </div>
+    
+    <div class="bg-[#121829] p-6 rounded-lg border border-gray-700">
+        <h2 class="text-xl font-semibold mb-4">Problems ({{ problems.count }})</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {% for problem in problems %}
+            <div class="bg-[#0a0e1c] p-4 rounded border border-gray-600">
+                <div class="flex justify-between items-start mb-2">
+                    <h3 class="text-white font-medium">{{ problem.title }}</h3>
+                    <span class="px-2 py-1 text-xs rounded
+                        {% if problem.difficulty == 'Easy' %}bg-green-500/20 text-green-400
+                        {% elif problem.difficulty == 'Medium' %}bg-yellow-500/20 text-yellow-400
+                        {% else %}bg-red-500/20 text-red-400{% endif %}">
+                        {{ problem.difficulty }}
+                    </span>
+                </div>
+                <p class="text-gray-400 text-sm mb-2">ID: {{ problem.id }}</p>
+                {% if problem.topic %}
+                <p class="text-gray-400 text-sm mb-2">Topic: {{ problem.topic.name }}</p>
+                {% endif %}
+                {% if problem.leetcode_url %}
+                <a href="{{ problem.leetcode_url }}" target="_blank" class="text-primary text-sm hover:underline block mb-2">
+                    View on LeetCode
+                </a>
+                {% endif %}
+                <div class="flex gap-1 mt-3">
+                    <button onclick="editProblem({{ problem.id }}, '{{ problem.title }}', '{{ problem.difficulty }}', '{{ problem.leetcode_url }}', {% if problem.topic %}{{ problem.topic.id }}{% else %}null{% endif %})"
+                            class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded text-xs font-medium transition-colors">
+                        Edit
+                    </button>
+                    <button onclick="deleteProblem({{ problem.id }})"
+                            class="bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded text-xs font-medium transition-colors">
+                        Delete
+                    </button>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- Add Modal -->
+<div id="addModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+    <div class="bg-[#121829] p-6 rounded-lg border border-gray-700 w-full max-w-md mx-4">
+        <h2 class="text-xl font-semibold mb-4">Add New Problem</h2>
+        <form method="post" action="{% url 'admin_add_problem' %}">
+            {% csrf_token %}
+            <div class="mb-4">
+                <label class="block text-gray-300 mb-2">Topic ID (Optional)</label>
+                <input type="number" name="topic_id" class="w-full p-3 bg-[#0a0e1c] border border-gray-600 rounded text-white" placeholder="Leave empty for no topic">
+            </div>
+            <div class="mb-4">
+                <label class="block text-gray-300 mb-2">Title</label>
+                <input type="text" name="title" required class="w-full p-3 bg-[#0a0e1c] border border-gray-600 rounded text-white">
+            </div>
+            <div class="mb-4">
+                <label class="block text-gray-300 mb-2">Difficulty</label>
+                <select name="difficulty" required class="w-full p-3 bg-[#0a0e1c] border border-gray-600 rounded text-white">
+                    <option value="Easy">Easy</option>
+                    <option value="Medium">Medium</option>
+                    <option value="Hard">Hard</option>
+                </select>
+            </div>
+            <div class="mb-6">
+                <label class="block text-gray-300 mb-2">LeetCode URL</label>
+                <input type="url" name="leetcode_url" class="w-full p-3 bg-[#0a0e1c] border border-gray-600 rounded text-white">
+            </div>
+            <div class="flex gap-3">
+                <button type="submit" class="flex-1 bg-primary hover:bg-blue-600 text-white py-2 rounded">
+                    Add Problem
+                </button>
+                <button type="button" onclick="closeModal('addModal')" class="flex-1 bg-gray-600 hover:bg-gray-700 text-white py-2 rounded">
+                    Cancel
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Edit Modal -->
+<div id="editModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+    <div class="bg-[#121829] p-6 rounded-lg border border-gray-700 w-full max-w-md mx-4">
+        <h2 class="text-xl font-semibold mb-4">Edit Problem</h2>
+        <form id="editForm" method="post">
+            {% csrf_token %}
+            <div class="mb-4">
+                <label class="block text-gray-300 mb-2">Title</label>
+                <input type="text" name="title" id="editTitle" required class="w-full p-3 bg-[#0a0e1c] border border-gray-600 rounded text-white">
+            </div>
+            <div class="mb-4">
+                <label class="block text-gray-300 mb-2">Difficulty</label>
+                <select name="difficulty" id="editDifficulty" required class="w-full p-3 bg-[#0a0e1c] border border-gray-600 rounded text-white">
+                    <option value="Easy">Easy</option>
+                    <option value="Medium">Medium</option>
+                    <option value="Hard">Hard</option>
+                </select>
+            </div>
+            <div class="mb-6">
+                <label class="block text-gray-300 mb-2">LeetCode URL</label>
+                <input type="url" name="leetcode_url" id="editUrl" class="w-full p-3 bg-[#0a0e1c] border border-gray-600 rounded text-white">
+            </div>
+            <div class="flex gap-3">
+                <button type="submit" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white py-2 rounded">
+                    Update Problem
+                </button>
+                <button type="button" onclick="closeModal('editModal')" class="flex-1 bg-gray-600 hover:bg-gray-700 text-white py-2 rounded">
+                    Cancel
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Delete Modal -->
+<div id="deleteModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+    <div class="bg-[#121829] p-6 rounded-lg border border-gray-700 w-full max-w-md mx-4">
+        <h2 class="text-xl font-semibold mb-4 text-red-400">Delete Problem</h2>
+        <p class="text-gray-300 mb-6">Are you sure you want to delete this problem? This action cannot be undone.</p>
+        <form id="deleteForm" method="post">
+            {% csrf_token %}
+            <div class="flex gap-3">
+                <button type="submit" class="flex-1 bg-red-600 hover:bg-red-700 text-white py-2 rounded">
+                    Delete Problem
+                </button>
+                <button type="button" onclick="closeModal('deleteModal')" class="flex-1 bg-gray-600 hover:bg-gray-700 text-white py-2 rounded">
+                    Cancel
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function openModal(modalId) {
+    document.getElementById(modalId).classList.remove('hidden');
+    document.getElementById(modalId).classList.add('flex');
+}
+
+function closeModal(modalId) {
+    document.getElementById(modalId).classList.add('hidden');
+    document.getElementById(modalId).classList.remove('flex');
+}
+
+function editProblem(id, title, difficulty, url, topicId) {
+    document.getElementById('editForm').action = `/admin-panel/problems/edit/${id}/`;
+    document.getElementById('editTitle').value = title;
+    document.getElementById('editDifficulty').value = difficulty;
+    document.getElementById('editUrl').value = url;
+    openModal('editModal');
+}
+
+function deleteProblem(id) {
+    document.getElementById('deleteForm').action = `/admin-panel/problems/delete/${id}/`;
+    openModal('deleteModal');
+}
+</script>
+{% endblock %}
